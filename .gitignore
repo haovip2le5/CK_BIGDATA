@@ -1,0 +1,8 @@
+H&M Personalized Fashion Recommendations/
+hm_nb1/runs/
+hm_nb2/runs/
+__results___files/
+__pycache__/
+.venv/
+.env
+.streamlit/secrets.toml

@@ -1,0 +1,7 @@
+{
+  "logical_records": 31788324,
+  "wrong_width_records": 0,
+  "valid_width_records": 31788324,
+  "policy": "wrong width -> quarantine; malformed quoting/multiline -> fail explicitly",
+  "temporary_clean_csv": null
+}

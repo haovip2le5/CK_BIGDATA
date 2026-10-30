@@ -1,0 +1,22 @@
+{
+  "job_id": "c9f24caff3d76965f154605c",
+  "run_id": "20261028T071122Z_7e12f2e3",
+  "attempt_id": "2ee7d432bf24",
+  "identity": {
+    "source_hashes": {
+      "transactions_train.csv": "fff5e3b35c1b26016aa0bf2231be9525bc766eed32c94f1653420b465aef84fa",
+      "customers.csv": "abf3450c37ee1c16124e0d3379371153f5371148742efdcfe44c97c0445df6b2",
+      "articles.csv": "25f21882053517f7684ea43f524225a9481a7bb9aab9cf0abfc7fe8c4576a72b"
+    },
+    "pipeline_version": "nb1_v3_structure_marker_fix",
+    "schema_version": "hm_transactions_v1",
+    "variant": "default",
+    "rules": "required+finite_nonnegative_price+channel_1_2+catalog_refs;keep_repeated_rows",
+    "parquet_codec": "snappy"
+  },
+  "status": "success",
+  "started_at": "2026-10-28T07:16:18.334510+00:00",
+  "output_path": "/kaggle/working/hm_nb1/ingestion/versions/c9f24caff3d76965f154605c",
+  "action": "reused",
+  "finished_at": "2026-10-28T07:16:31.570907+00:00"
+}
