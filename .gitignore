@@ -1,8 +1,15 @@
 H&M Personalized Fashion Recommendations/
 hm_nb1/runs/
+hm_nb1b/runs/
 hm_nb2/runs/
+hm_nb2_v1/runs/
+hm_serving/runs/
 __results___files/
 __pycache__/
 .venv/
 .env
 .streamlit/secrets.toml
+
+# Ảnh sản phẩm H&M từ Kaggle (~28 GB): không đưa vào git
+images/
+images.zip

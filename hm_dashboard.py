@@ -7,16 +7,35 @@ import json
 import pandas as pd
 import streamlit as st
 
-from hm_demo_data import infer_als, load_project, load_tables
+from hm_demo_data import infer_als, load_nb1b, load_project, load_tables
+from hm_ui import default_image_source, hero, product_strip, side_label
+
+SOURCE_LABELS = {"als": "ALS", "recent_repeat": "Mua lại", "popularity": "Phổ biến",
+                 "popularity_fill": "Phổ biến bổ sung"}
 
 
 
 
 METHODS = {
-    "popularity": "Popularity",
-    "recent_repeat_popularity": "Mua lại gần đây + Popularity",
-    "als": "ALS + fallback",
-    "recent_repeat_als_popularity": "Mua lại gần đây + ALS + Popularity",
+    # Same names as the recommendation page and the chat assistant.
+    "popularity": "Sản phẩm phổ biến",
+    "recent_repeat_popularity": "Mua lại + phổ biến",
+    "als": "ALS · mô hình đã học",
+    "recent_repeat_als_popularity": "Hybrid · mua lại + ALS",
+}
+MANAGEMENT_CASES = {
+    "fixture_first_ingest": "Nạp lần đầu thành công",
+    "fixture_wrong_width_quarantined": "Dòng sai số cột bị đưa vào vùng cách ly",
+    "fixture_multiline_fails_explicitly": "File có dòng bị xuống dòng: dừng và báo lỗi, không âm thầm mất dữ liệu",
+    "fixture_invalid_quote_fails_explicitly": "File sai dấu ngoặc kép: dừng và báo lỗi, không âm thầm mất dữ liệu",
+    "fixture_multiset_preserves_duplicates": "Giữ đủ các lượt mua giống hệt nhau (mua lặp)",
+    "fixture_repeat": "Nạp lại cùng file: dùng lại kết quả cũ, không nạp trùng",
+    "fixture_renamed_file_same_content": "Đổi tên file nhưng nội dung giống: vẫn nhận ra, không nạp trùng",
+    "fixture_recover_before_publish": "Hỏng giữa chừng trước khi công bố: phục hồi, bản cũ vẫn đọc được",
+    "fixture_recover_after_publish": "Hỏng sau khi công bố: phục hồi, bản cũ vẫn đọc được",
+    "fixture_rule_version_new_job": "Đổi quy tắc kiểm tra: tạo lần nạp mới có mã riêng",
+    "fixture_attempt_history_retained": "Giữ nhật ký mọi lần nạp thử",
+    "full_source_repeat": "Nạp lại toàn bộ dữ liệu thật: dùng lại kết quả cũ, không nạp trùng",
 }
 FORMATS = {
     "csv": "CSV",
@@ -51,6 +70,167 @@ def get_data(root_path: str, nb1_run_id: str, nb2_run_id: str) -> dict:
     return load_tables(load_project(root_path))
 
 
+@st.cache_data(show_spinner="Đang đọc output NB1B…")
+def get_nb1b(root_path: str, nb1_run_id: str, nb1b_latest: str) -> dict | None:
+    # nb1b_latest is the LATEST.json text, so a new NB1B run invalidates the cache.
+    return load_nb1b(load_project(root_path))
+
+
+NB1B_LAYOUTS = {
+    "parquet_week": "Parquet phân vùng tuần",
+    "parquet": "Parquet thường",
+    "customer_sorted": "Parquet sắp theo khách",
+}
+NB1B_WORKLOADS = {
+    "A": "A · lọc một tuần",
+    "B": "B · tổng hợp theo tuần",
+    "lookup": "Tra cứu lịch sử 1 khách",
+}
+NB1B_SCENARIOS = {
+    "day1": "Ngày 16/09: nạp lô đầu",
+    "day1_replay": "Gửi lại đúng file ngày 16/09",
+    "day1_renamed": "Gửi lại cùng nội dung, đổi tên file",
+    "day2": "Ngày 17/09",
+    "day3_crash": "Ngày 18/09: giả lập sập sau khi ghi file",
+    "day3_retry": "Ngày 18/09: chạy lại sau sự cố",
+    "day4": "Ngày 19/09",
+    "day5_writerA": "Ngày 20/09: writer A ghi trước",
+    "day6_writerB_stale": "Ngày 21/09: writer B ghi đồng thời",
+    "day6_writerB_retry": "Ngày 21/09: writer B thử lại",
+    "day7": "Ngày 22/09",
+    "correction_without_replace": "Lô sửa ngày 22/09 gửi nhầm chế độ append",
+    "correction_replace": "Lô sửa ngày 22/09 (replace)",
+    "restore_original_day": "Khôi phục ngày 22/09 gốc",
+}
+NB1B_ACTIONS = {
+    "committed_append": "✅ Ghi thêm, tạo phiên bản mới",
+    "committed_replace": "✅ Thay thế ngày, tạo phiên bản mới",
+    "skipped_duplicate": "⏭️ Bỏ qua: lô đã nạp",
+    "failed_before_commit": "⚠️ Lỗi trước commit: bảng không đổi",
+    "conflict": "⛔ Xung đột phiên bản: từ chối",
+    "rejected": "⛔ Từ chối: ngày đã có trong bảng",
+}
+
+
+def render_nb1b_management(nb1b: dict) -> None:
+    summary = nb1b["summary"]["incremental"]
+    checks = nb1b["checks"]
+    st.subheader("Nạp tăng dần và nhật ký giao dịch (NB1B)")
+    st.caption(
+        "Bảng giao dịch được khởi tạo từ dữ liệu NB1 trước 16/09/2020, sau đó nhận 7 lô CSV hằng ngày "
+        "(16–22/09/2020). Mỗi lần ghi thành công tạo một phiên bản mới trong nhật ký _txn_log; "
+        "lô lỗi, lô trùng hoặc xung đột không làm thay đổi bảng."
+    )
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Lô đã commit", summary["batches_committed"])
+    c2.metric("Trung vị mỗi lô", f"{summary['median_batch_seconds']:.2f} s".replace(".", ","))
+    c3.metric("Ghi lại toàn bộ bảng", f"{summary['full_rewrite_seconds']:.2f} s".replace(".", ","))
+    c4.metric("Phiên bản bảng", summary["table_versions"])
+    c5.metric("Kiểm tra NB1B đạt", f"{int(checks['passed'].sum())}/{len(checks)}")
+    if summary.get("final_equals_nb1"):
+        st.success("Sau 7 lô tăng dần, nội dung bảng khớp hoàn toàn với dữ liệu NB1 đã chấp nhận.")
+
+    left, right = st.columns([3, 2])
+    with left:
+        incremental = nb1b["incremental"].copy()
+        incremental["Lần ghi"] = incremental["label"].map(
+            lambda x: "Ghi lại toàn bộ" if x == "full_rewrite" else NB1B_SCENARIOS.get(x, x).split(":")[0]
+        )
+        st.bar_chart(incremental, x="Lần ghi", y="seconds", y_label="Giây", sort=False)
+    with right:
+        show_table(incremental[["Lần ghi", "rows_written", "seconds"]].rename(columns={
+            "rows_written": "Dòng ghi", "seconds": "Giây"
+        }).round({"Giây": 2}))
+    st.caption("Lô ngày 16/09 chậm hơn các lô sau vì là lần ghi đầu tiên của phiên Spark (khởi động JVM, nạp lớp).")
+
+    st.markdown("**Kịch bản nạp và cách hệ thống xử lý**")
+    log = nb1b["ingest_log"].copy()
+    log["Kịch bản"] = log["label"].map(lambda x: NB1B_SCENARIOS.get(x, x))
+    log["Kết quả"] = log["action"].map(lambda x: NB1B_ACTIONS.get(x, x))
+    log["Phiên bản"] = log["version_before"].astype(int).astype(str) + " → " + log["version_after"].astype(int).astype(str)
+    for column in ("accepted_rows", "quarantined_rows"):
+        log[column] = log[column].map(lambda x: "–" if pd.isna(x) else fmt_int(x))
+    log["Ghi chú"] = log["error"].fillna("")
+    reasons = log["quarantine_reasons"].fillna("{}")
+    log.loc[reasons != "{}", "Ghi chú"] = "Cách ly: " + reasons[reasons != "{}"]
+    show_table(log[["Kịch bản", "source_name", "mode", "Kết quả", "Phiên bản", "accepted_rows",
+                    "quarantined_rows", "Ghi chú"]].rename(columns={
+        "source_name": "File", "mode": "Chế độ", "accepted_rows": "Dòng nhận", "quarantined_rows": "Dòng cách ly"
+    }), height=530)
+
+    st.markdown("**Nhật ký giao dịch của bảng (_txn_log)**")
+    txn = nb1b["txn_log"].copy()
+    show_table(txn[["version", "operation", "source_name", "accepted_rows", "quarantined_rows",
+                    "read_version", "files_added", "files_removed", "committed_at"]].rename(columns={
+        "version": "Phiên bản", "operation": "Thao tác", "source_name": "Nguồn", "accepted_rows": "Dòng nhận",
+        "quarantined_rows": "Dòng cách ly", "read_version": "Đọc từ phiên bản",
+        "files_added": "File thêm", "files_removed": "File gỡ", "committed_at": "Thời điểm commit",
+    }), height=390)
+    st.caption(
+        "Có thể đọc lại bảng ở bất kỳ phiên bản nào trong nhật ký (time travel). Phiên bản 9 khôi phục "
+        "ngày 22/09 gốc và được kiểm tra khớp với NB1."
+    )
+    with st.expander(f"Danh sách {len(checks)} kiểm tra tự động của NB1B"):
+        show_table(checks[["check", "passed"]].rename(columns={"check": "Kiểm tra", "passed": "Đạt"}), height=420)
+        st.caption("Run NB1B: " + nb1b["manifest"]["run_id"])
+
+
+def render_nb1b_layouts(nb1b: dict) -> None:
+    summary = nb1b["summary"]
+    st.subheader("Bố cục lưu trữ cho tra cứu theo khách (NB1B)")
+    st.caption(
+        "So sánh ba cách sắp xếp cùng một bảng giao dịch: phân vùng theo tuần, Parquet thường, và "
+        "Parquet sắp theo customer_id. Trung vị 3 lượt đo (tra cứu: 20 khách × 3 lượt). "
+        + summary.get("environment_note", "")
+    )
+    lookup = summary["lookup"]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Tra cứu · sắp theo khách", f"{lookup['customer_sorted']['median_seconds']:.2f} s".replace(".", ","))
+    c2.metric("Tra cứu · phân vùng tuần", f"{lookup['parquet_week']['median_seconds']:.2f} s".replace(".", ","))
+    c3.metric("Dòng đọc vào · sắp theo khách", fmt_int(lookup["customer_sorted"]["median_input_records"]))
+    c4.metric("Dòng đọc vào · phân vùng tuần", fmt_int(lookup["parquet_week"]["median_input_records"]))
+
+    medians = nb1b["layout_medians"].copy()
+    medians["Truy vấn"] = medians["workload"].map(NB1B_WORKLOADS)
+    medians["Bố cục"] = medians["layout"].map(NB1B_LAYOUTS)
+    medians["order"] = medians["layout"].map(list(NB1B_LAYOUTS).index)
+    # One chart per workload: their scales differ ~10×, a shared axis would flatten A and lookup.
+    for column, (workload, title) in zip(st.columns(3), NB1B_WORKLOADS.items()):
+        with column:
+            st.markdown(f"**{title}**")
+            part = medians[medians["workload"] == workload].sort_values("order")
+            part = part.assign(**{"Bố cục ": part["layout"].map(
+                {"parquet_week": "Phân vùng tuần", "parquet": "Thường", "customer_sorted": "Sắp theo khách"})})
+            st.bar_chart(part, x="Bố cục ", y="median_seconds", x_label="", y_label="Giây",
+                         horizontal=True, sort=False, height=200)
+    show_table(medians[["Truy vấn", "Bố cục", "median_seconds", "median_input_records"]].rename(columns={
+        "median_seconds": "Trung vị (giây)", "median_input_records": "Dòng đọc vào"
+    }).round({"Trung vị (giây)": 2}))
+
+    left, right = st.columns(2)
+    with left:
+        st.markdown("**Dữ liệu có thể phải đọc khi tra cứu 1 khách**")
+        footer = nb1b["lookup_footer"].copy()
+        footer["Bố cục"] = footer["layout"].map(NB1B_LAYOUTS)
+        footer["File"] = footer["files_may_read"].astype(str) + "/" + footer["files_total"].astype(str)
+        footer["Row group"] = footer["row_groups_may_read"].astype(str) + "/" + footer["row_groups_total"].astype(str)
+        footer["MiB chưa nén"] = footer["uncompressed_bytes_may_read"] / (1024**2)
+        show_table(footer[["Bố cục", "File", "Row group", "MiB chưa nén"]].round({"MiB chưa nén": 1}))
+        st.caption("Tính từ thống kê min/max trong footer Parquet: file nào chắc chắn không chứa khách thì được bỏ qua.")
+    with right:
+        st.markdown("**Dung lượng từng bố cục**")
+        storage = nb1b["layout_storage"].copy()
+        storage["Bố cục"] = storage["layout"].map(NB1B_LAYOUTS)
+        storage["MiB"] = storage["data_bytes"] / (1024**2)
+        show_table(storage[["Bố cục", "data_file_count", "MiB"]].rename(columns={
+            "data_file_count": "Số file"
+        }).round({"MiB": 1}))
+    st.info(
+        "Phân vùng theo tuần có lợi cho nạp tăng dần và lọc theo ngày; sắp theo khách có lợi cho tra cứu "
+        "lịch sử từng khách. Không bố cục nào nhanh nhất cho mọi truy vấn, nên chọn theo truy vấn chính."
+    )
+
+
 
 def render_report(runs):
     data = get_data(str(runs.root), runs.nb1["run_id"], runs.nb2["run_id"])
@@ -60,21 +240,33 @@ def render_report(runs):
     scopes = data["scopes"]
     selection = data["selection"]
     demo_customers = sorted(demo["customer_id"].dropna().unique().tolist())
+    nb1b_latest = runs.root / "hm_nb1b" / "LATEST.json"
+    nb1b_error = None
+    try:
+        nb1b = get_nb1b(str(runs.root), runs.nb1["run_id"],
+                        nb1b_latest.read_text(encoding="utf-8") if nb1b_latest.is_file() else "")
+    except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+        nb1b, nb1b_error = None, str(exc)
 
-    st.title("Quản lý dữ liệu và gợi ý sản phẩm H&M")
-    st.caption(
-        "Dữ liệu mua hàng lịch sử 2018–2020 · NB1 quản lý dữ liệu · NB2 đánh giá gợi ý top-12 · "
-        "Mọi chỉ số và gợi ý hiển thị từ các lần chạy đã lưu"
-    )
+    # load_project / load_nb1b refuse any run whose all_checks_passed is not true.
+    hero("Báo cáo & kiểm chứng · Đề tài 16",
+         "Quản lý giao dịch thương mại điện tử lớn",
+         "Kho giao dịch H&M xây bằng PySpark: nạp và kiểm tra chất lượng, lưu Parquet phân vùng theo tuần, "
+         "nạp tăng dần có nhật ký phiên bản, đo hiệu năng truy vấn, rồi dùng kho này để gợi ý sản phẩm bằng ALS.",
+         [("Lượt mua", fmt_int(overview["accepted_rows"])), ("Khách", fmt_int(overview["transaction_customers"])),
+          ("Khoảng ngày", f"{overview['min_date']} → {overview['max_date']}"),
+          ("Kiểm tra tự động", "đạt toàn bộ")])
 
     with st.sidebar:
-        st.subheader("Phiên bản đang xem")
-        st.success("NB1 và NB2: ready")
-        st.text("NB1: " + runs.nb1["run_id"])
-        st.text("NB2: " + runs.nb2["run_id"])
-        st.caption("NB2 tham chiếu đúng data_version, mapping_version và protocol của NB1.")
-        st.divider()
-        st.caption("Demo offline theo mốc validation/test năm 2020. Không phải dịch vụ gợi ý mua hàng hiện tại.")
+        side_label("Phiên bản đang xem")
+        lines = [("NB1", runs.nb1["run_id"]), ("NB2", runs.nb2["run_id"])]
+        if nb1b is not None:
+            lines.append(("NB1B", nb1b["manifest"]["run_id"]))
+        st.markdown("".join(f"<div style='font-size:12.5px;margin:3px 0'><b>{k}</b> "
+                            f"<code style='font-size:11.5px'>{v}</code></div>" for k, v in lines),
+                    unsafe_allow_html=True)
+        st.caption("Mọi run đều ở trạng thái ready và tham chiếu đúng data_version của NB1. "
+                   "Demo offline theo mốc 2020, không phải dịch vụ gợi ý hiện tại.")
 
 
     tab_manage, tab_lookup, tab_recommend = st.tabs(
@@ -101,12 +293,12 @@ def render_report(runs):
             channels = data["channels"].copy()
             channels["Kênh"] = channels["sales_channel_id"].map(lambda x: f"Kênh {x}")
             channels = channels.set_index("Kênh")[["purchase_rows"]].rename(columns={"purchase_rows": "Dòng mua"})
-            st.bar_chart(channels)
+            st.bar_chart(channels, horizontal=True, height=220)
         with right:
             st.subheader("Nhóm sản phẩm có nhiều lượt mua")
             groups = data["groups"].nlargest(8, "purchase_rows")
             groups = groups.set_index("product_group_name")[["purchase_rows"]].rename(columns={"purchase_rows": "Dòng mua"})
-            st.bar_chart(groups)
+            st.bar_chart(groups, horizontal=True, sort=False, height=320)
 
         st.subheader("Chất lượng dữ liệu")
         catalog = data["quality"]["catalogs"]
@@ -125,7 +317,15 @@ def render_report(runs):
 
         st.subheader("Kiểm chứng nạp lại và phục hồi")
         management = data["management"].copy()
-        show_table(management[["case_id", "is_fixture", "passed"]], height=430)
+        readable = pd.DataFrame({
+            "Kiểm chứng": management["case_id"].map(lambda c: MANAGEMENT_CASES.get(c, c)),
+            "Chạy trên": management["is_fixture"].map({True: "Dữ liệu giả lập", False: "Dữ liệu thật H&M (31,8 triệu dòng)"}),
+            "Kết quả": management["passed"].map({True: "✅ Đạt", False: "❌ Chưa đạt"}),
+            "Mã kiểm chứng": management["case_id"],
+        })
+        show_table(readable, height=470)
+        st.caption(f"{int(management['passed'].sum())}/{len(management)} kiểm chứng đạt. "
+                   "Dữ liệu giả lập dùng để thử các tình huống lỗi mà không làm hỏng dữ liệu thật.")
         with st.expander("Chi tiết các trường hợp kiểm chứng"):
             show_table(management)
             st.caption("Fixture là dữ liệu tổng hợp để thử nạp lỗi, chạy lại và phục hồi; không phải giao dịch H&M thật.")
@@ -137,6 +337,14 @@ def render_report(runs):
                 "mapping_version": runs.nb1["mapping_version"],
                 "all_checks_passed": runs.nb1["all_checks_passed"],
             })
+
+        st.divider()
+        if nb1b is not None:
+            render_nb1b_management(nb1b)
+        elif nb1b_error:
+            st.warning(f"Không đọc được output NB1B: {nb1b_error}")
+        else:
+            st.info("Chưa có thư mục hm_nb1b. Chạy NB1B_HM_Quan_ly_Giao_dich_Bo_sung.ipynb để xem nạp tăng dần và nhật ký giao dịch.")
 
 
     with tab_lookup:
@@ -193,6 +401,10 @@ def render_report(runs):
             st.line_chart(scale.set_index("Triệu dòng")[["seconds"]].rename(columns={"seconds": "Giây"}), y_label="Giây")
             show_table(scale.rename(columns={"actual_rows": "Dòng thực", "seconds": "Trung vị (giây)"}).round(2))
 
+        if nb1b is not None:
+            st.divider()
+            render_nb1b_layouts(nb1b)
+
 
     with tab_recommend:
         st.header("Gợi ý top-12 và đánh giá")
@@ -212,19 +424,18 @@ def render_report(runs):
         ]
         show_table(metric_table.round(3).reset_index())
 
-        left, right = st.columns(2)
-        with left:
-            chart = all_metrics[all_metrics["metric"] == "map_at_12"].pivot(
-                index="Phương pháp", columns="Cửa sổ", values="Giá trị (%)"
-            ).reindex(METHODS.values())
-            st.subheader("MAP@12")
-            st.bar_chart(chart, y_label="%")
-        with right:
-            chart = all_metrics[all_metrics["metric"] == "recall_at_12"].pivot(
-                index="Phương pháp", columns="Cửa sổ", values="Giá trị (%)"
-            ).reindex(METHODS.values())
-            st.subheader("Recall@12")
-            st.bar_chart(chart, y_label="%")
+        short = {"popularity": "Phổ biến", "recent_repeat_popularity": "Mua lại",
+                 "als": "ALS", "recent_repeat_als_popularity": "Hybrid"}
+        for column, (metric, title) in zip(st.columns(2), [("map_at_12", "MAP@12"), ("recall_at_12", "Recall@12")]):
+            with column:
+                chart = all_metrics[all_metrics["metric"] == metric].assign(
+                    **{"Phương pháp": lambda f: f["model"].map(short)}
+                ).pivot(index="Phương pháp", columns="Cửa sổ", values="Giá trị (%)").reindex(short.values())
+                st.subheader(title)
+                # Horizontal: x_label names the category axis, y_label the value axis.
+                st.bar_chart(chart, x_label="", y_label="%", horizontal=True, stack=False, sort=False, height=300)
+        st.caption("Phổ biến = Sản phẩm phổ biến · Mua lại = Mua lại + phổ biến · ALS = ALS · mô hình đã học "
+                   "(khách chưa có factor thì bù bằng sản phẩm phổ biến) · Hybrid = mua lại 4 tuần, rồi ALS, rồi phổ biến.")
 
         st.info(
             "Phương pháp chính đã khóa trên validation: " + METHODS[selection["selected_method"]] +
@@ -255,14 +466,21 @@ def render_report(runs):
             target_start = chosen["target_window_start"].iloc[0]
             target_end = chosen["target_window_end"].iloc[0]
             st.caption(f"Mốc mục tiêu: {target_start} đến {target_end}. Score ALS là điểm xếp hạng, không phải xác suất mua.")
-            visible = chosen[["rank", "article_id", "prod_name", "product_group_name", "colour_group_name", "source", "is_fallback"]].copy()
-            show_table(visible.rename(columns={
-                "rank": "Hạng", "article_id": "Mã sản phẩm", "prod_name": "Tên sản phẩm",
-                "product_group_name": "Nhóm", "colour_group_name": "Màu",
-                "source": "Nguồn gợi ý", "is_fallback": "Fallback"
-            }), height=470)
-            source_counts = chosen["source"].value_counts().rename_axis("Nguồn").reset_index(name="Sản phẩm")
-            show_table(source_counts)
+            image_source = st.session_state.get("image_root") or default_image_source(runs.root)
+            product_strip([{
+                "article_id": str(r.article_id), "name": str(r.prod_name) if pd.notna(r.prod_name) else "Sản phẩm",
+                "meta": f"{r.colour_group_name} · {SOURCE_LABELS.get(r.source, r.source)}",
+                "group": str(r.product_group_name or ""), "tag": f"#{int(r.rank)}",
+            } for r in chosen.itertuples()], image_source)
+            with st.expander("Bảng chi tiết và số sản phẩm theo nguồn"):
+                visible = chosen[["rank", "article_id", "prod_name", "product_group_name", "colour_group_name", "source", "is_fallback"]].copy()
+                show_table(visible.rename(columns={
+                    "rank": "Hạng", "article_id": "Mã sản phẩm", "prod_name": "Tên sản phẩm",
+                    "product_group_name": "Nhóm", "colour_group_name": "Màu",
+                    "source": "Nguồn gợi ý", "is_fallback": "Fallback"
+                }), height=470)
+                source_counts = chosen["source"].value_counts().rename_axis("Nguồn").reset_index(name="Sản phẩm")
+                show_table(source_counts)
 
         if st.button("Tính lại top-12 từ mô hình ALS đã lưu", type="primary"):
             with st.spinner("Đang đọc factor và tính điểm cho khách đã chọn…"):
@@ -318,10 +536,10 @@ def render_report(runs):
             bootstrap = bootstrap[["metric", "observed_difference", "ci_low", "ci_high", "n_users"]].copy()
             bootstrap[["observed_difference", "ci_low", "ci_high"]] *= 100
             show_table(bootstrap.rename(columns={
-                "metric": "Chỉ số", "observed_difference": "Hybrid − Repeat + Popularity (điểm %)",
+                "metric": "Chỉ số", "observed_difference": "Hybrid − Mua lại + phổ biến (điểm %)",
                 "ci_low": "Cận dưới (điểm %)", "ci_high": "Cận trên (điểm %)", "n_users": "Số khách"
             }).round(3))
             st.caption("Khoảng bootstrap lấy mẫu lại khách trên một lần fit; không đo biến động giữa nhiều seed huấn luyện.")
 
     st.divider()
-    st.caption("Nguồn: output NB1/NB2 đã lưu trong thư mục dự án. UI chỉ đọc dữ liệu; nút ALS chỉ suy luận từ factor đã huấn luyện, không fit lại mô hình.")
+    st.caption("Nguồn: output NB1/NB1B/NB2 đã lưu trong thư mục dự án. UI chỉ đọc dữ liệu; nút ALS chỉ suy luận từ factor đã huấn luyện, không fit lại mô hình.")

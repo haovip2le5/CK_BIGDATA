@@ -1,6 +1,29 @@
 [theme]
-primaryColor = "#2A6F97"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F6F8"
-textColor = "#1D2A32"
-font = "sans serif"
+base = "light"
+primaryColor = "#A3192F"
+backgroundColor = "#FBFAF7"
+secondaryBackgroundColor = "#F2EFE9"
+textColor = "#1B1714"
+linkColor = "#A3192F"
+borderColor = "#E4DFD6"
+showWidgetBorder = true
+font = "Be Vietnam Pro:https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+headingFont = "Be Vietnam Pro:https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+headingFontWeights = [800, 700, 700, 600, 600, 600]
+headingFontSizes = ["2.4rem", "1.65rem", "1.2rem", "1.05rem", "0.95rem", "0.9rem"]
+metricValueFontSize = "1.75rem"
+baseRadius = "0.75rem"
+buttonRadius = "0.6rem"
+metricValueFontWeight = 700
+dataframeHeaderBackgroundColor = "#F2EFE9"
+dataframeBorderColor = "#E4DFD6"
+# Validated categorical palette (CVD, chroma, contrast all pass on the light surface).
+chartCategoricalColors = ["#A3192F", "#1467B3", "#A86A00", "#7046A6", "#0E8A5B"]
+chartSequentialColors = ["#F6E3E5", "#EBC0C6", "#DC96A0", "#CB6B7A", "#B84256", "#A3192F", "#861326", "#690E1D", "#4D0A15", "#33060E"]
+
+[theme.sidebar]
+backgroundColor = "#17130F"
+secondaryBackgroundColor = "#26201A"
+textColor = "#EDE8DF"
+borderColor = "#3A322A"
+primaryColor = "#E05A6A"

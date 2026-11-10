@@ -37,16 +37,16 @@ Các khách mẫu chỉ là lối chọn nhanh, không giới hạn phạm vi su
 Mô hình T của NB2 học đến **15/09/2020**, phục vụ cửa sổ test **16–22/09/2020**.
 Đó là dự đoán tương lai so với mốc train, nhưng vẫn thuộc giai đoạn có dữ liệu để đối chiếu.
 
-Để học đủ **31.788.324 dòng đến 22/09/2020**, dùng `Train_Final_HM_Sau_Danh_Gia.ipynb`:
+Để học đủ **31.788.324 dòng đến 22/09/2020** bằng tín hiệu ALS đã chọn trong NB2 mở rộng, dùng `Train_Final_HM_Sau_Danh_Gia.ipynb`:
 
 1. Import notebook trên Kaggle.
-2. Add Input cả output NB1 và NB2 đã chạy thành công, mỗi loại một nguồn.
+2. Add Input đúng một output NB1 và **output NB2 mở rộng** đã chạy thành công. Không gắn NB2 cũ cho bước này.
 3. Giữ CPU. Save Version → Save & Run All.
 4. Chờ dòng cuối `FINAL MODEL: READY`.
-5. Tải thư mục `hm_serving` trong Output và đặt cạnh `hm_nb1`, `hm_nb2` trên máy chạy app.
+5. Tải thư mục `hm_serving` trong Output. Trên máy chạy app, đặt nó cạnh `hm_nb1` và **đúng output NB2 mở rộng dưới tên `hm_nb2`**. Không ghép mô hình cuối mới với NB2 cũ.
 6. Tải lại app; màn hình sẽ có lựa chọn “Sau dữ liệu”, mặc định dùng mô hình cuối.
 
-Notebook chọn đúng tham số ALS đã khóa trên validation, fit một lần bằng toàn bộ accepted data,
+Notebook đọc tham số ALS và tín hiệu tương tác đã khóa trên rolling validation của NB2 mở rộng. Với output hiện có, tín hiệu là `time_decay` half-life 30 ngày. Notebook tính tuổi giao dịch tại ngày cuối nguồn, fit một lần bằng toàn bộ accepted data,
 lưu/nạp lại mô hình và kiểm tra. Nó không thay đổi NB2 và không ghi thêm điểm test cho mô hình cuối.
 Ngày gợi ý được tính từ ngày cuối nguồn + 1, mặc định 7 ngày; với H&M này là **23–29/09/2020**.
 Không có nhãn của tuần này để chấm MAP/Recall. Chưa chạy trên dữ liệu H&M thật trong môi trường phát triển;
@@ -90,3 +90,17 @@ Các điểm rất gần nhau có thể đổi thứ tự do tính toán số th
 - Notebook final được kiểm tra bằng một lần fit Spark nhỏ và nạp lại mô hình; không phải kết quả H&M thật.
 
 Tài liệu cơ chế ALS: https://spark.apache.org/docs/4.0.4/ml-collaborative-filtering.html
+
+## 6. Notebook bổ sung NB1B: nạp tăng dần và tối ưu truy vấn
+
+`NB1B_HM_Quan_ly_Giao_dich_Bo_sung.ipynb` đọc output NB1 đã `ready` và ghi kết quả vào `hm_nb1b/`; không sửa NB1.
+
+- Nạp tăng dần 7 ngày cuối (16–22/09/2020) thành 7 lô CSV qua bảng có nhật ký phiên bản `_txn_log`:
+  bỏ qua nạp lặp/đổi tên file, phục hồi khi lỗi trước commit, phát hiện hai writer cùng ghi,
+  từ chối lô trùng ngày, lô sửa bằng `mode='replace'`, đọc lại phiên bản cũ. Kết quả cuối trùng đa tập với NB1.
+- `explain('formatted')`, thống kê footer Parquet và số dòng Spark thực đọc cho truy vấn A.
+- Tra cứu lịch sử theo khách trên layout sắp xếp theo `customer_id`, kèm chi phí ghi và đổi lại ở truy vấn A/B.
+
+Chạy trên máy: `py -m pip install pyspark` (cần Java 17+), mở notebook và Run All trong thư mục chứa `hm_nb1`.
+Trên Kaggle: Add Input output NB1, CPU, Save & Run All. Thời gian chỉ so sánh trong cùng một lần chạy;
+lần chạy kèm theo dùng Spark 4.2.0 trên Windows, khác môi trường Kaggle của NB1 (Spark 4.0.4).

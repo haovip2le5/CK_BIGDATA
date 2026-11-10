@@ -2,3 +2,7 @@ streamlit>=1.50,<2
 pandas>=2.2,<4
 numpy>=1.26,<3
 pyarrow>=14,<27
+# Tuỳ chọn: trợ lý hỏi đáp dùng Gemini (GEMINI_API_KEY) hoặc Claude (ANTHROPIC_API_KEY);
+# không cài hoặc không có key thì chạy chế độ offline.
+google-genai>=3,<4
+anthropic>=2.6,<3

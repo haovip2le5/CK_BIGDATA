@@ -112,6 +112,37 @@ def load_project(root: str | Path | None = None) -> ProjectRuns:
     return runs
 
 
+def load_nb1b(runs: ProjectRuns) -> dict | None:
+    """Read the optional NB1B output (incremental load, transaction log, lookup layouts).
+
+    Returns None when hm_nb1b is absent so the app still works with NB1/NB2 only.
+    """
+    nb1b_root = runs.root / "hm_nb1b"
+    if not (nb1b_root / "LATEST.json").is_file():
+        return None
+    _, manifest = _load_run(nb1b_root)
+    reference = manifest.get("nb1_reference", {})
+    if reference.get("run_id") != runs.nb1["run_id"] or reference.get("data_version") != runs.nb1["data_version"]:
+        raise ValueError("NB1B tham chiếu một lần chạy NB1 khác lần đang xem")
+    artifacts = manifest["artifacts"]
+
+    def artifact(name: str) -> Path:
+        return safe_path(nb1b_root, artifacts[name])
+
+    return {
+        "manifest": manifest,
+        "summary": read_json(artifact("summary")),
+        "checks": pd.DataFrame(read_json(artifact("checks"))),
+        "ingest_log": pd.read_csv(artifact("ingest_log")),
+        "txn_log": pd.read_csv(artifact("txn_log_summary")),
+        "incremental": pd.read_csv(artifact("incremental_vs_full")),
+        "layout_medians": pd.read_csv(artifact("layout_benchmark_medians")),
+        "layout_storage": pd.read_csv(artifact("layout_storage")),
+        "lookup_footer": pd.read_csv(artifact("lookup_footer_stats")),
+        "pruning_A": pd.read_csv(artifact("query_A_pruning")),
+    }
+
+
 def load_tables(runs: ProjectRuns) -> dict:
     """Load only small summaries and the exported demo subset."""
     nb1 = runs.nb1_run
