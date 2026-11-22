@@ -441,6 +441,14 @@ def render_report(runs):
             "Phương pháp chính đã khóa trên validation: " + METHODS[selection["selected_method"]] +
             ". Test chỉ dùng để đánh giá lựa chọn đã khóa; kết quả test không thay đổi lựa chọn đó."
         )
+        candidate = selection.get("selected_candidate_id")
+        signal = selection.get("interaction_signal", {})
+        if candidate:
+            st.caption(
+                f"Cấu hình ALS đang dùng: {candidate} · {signal.get('mode', 'không rõ tín hiệu')} "
+                f"· half-life {signal.get('half_life_days', 'không áp dụng')} ngày "
+                f"· run {runs.nb2['run_id']}."
+            )
         test_map = all_metrics[(all_metrics["window"] == "T") & (all_metrics["metric"] == "map_at_12")]
         test_best = test_map.sort_values("value", ascending=False).iloc[0]
         if test_best["model"] != selection["selected_method"]:
@@ -526,7 +534,7 @@ def render_report(runs):
         show_table(cohort_table.round(2))
 
         with st.expander("Thử tham số ALS và khoảng bootstrap"):
-            st.write("Hai cấu hình ALS được thử trên validation; cấu hình thắng được fit lại trước test.")
+            st.write("Các cấu hình ALS trong lần chạy đang chọn được so sánh trên validation; cấu hình thắng được fit lại trước test.")
             show_table(data["trials"].round(4))
             bootstrap = data["bootstrap"].copy()
             bootstrap = bootstrap[(bootstrap["window"] == window) & (

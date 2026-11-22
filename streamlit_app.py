@@ -59,6 +59,13 @@ except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
     st.info('Đặt các thư mục hm_nb1 và hm_nb2 cạnh file app. Mở Thiết lập dữ liệu bên trái nếu chúng ở vị trí khác.')
     st.stop()
 
+with st.sidebar:
+    variant = runs.nb2.get('experiment_variant', 'NB2 gốc')
+    candidate = runs.nb2.get('selected_candidate_id', 'không rõ')
+    st.caption(f"Nguồn gợi ý: {variant} · {candidate} · run {runs.nb2['run_id']}")
+if runs.serving_warning:
+    st.warning(runs.serving_warning)
+
 if page == 'Tra cứu khách hàng':
     from hm_customer import render_customer
     render_customer(runs, lookup, demo_customers, images_path)

@@ -31,6 +31,7 @@ class ProjectRuns:
     serving_root: Path | None = None
     serving_run: Path | None = None
     serving: dict | None = None
+    serving_warning: str | None = None
 
     def nb1_artifact(self, name: str) -> Path:
         return safe_path(self.nb1_root, self.nb1["artifacts"][name]["path"])
@@ -77,6 +78,8 @@ def load_project(root: str | Path | None = None) -> ProjectRuns:
     nb1_run, nb1 = _load_run(nb1_root)
     nb2_run, nb2 = _load_run(nb2_root)
 
+    if nb2.get("schema_version") != "hm_recommendations_v1":
+        raise ValueError("Unsupported NB2 recommendation schema")
     if nb2.get("nb1_run_id") != nb1.get("run_id"):
         raise ValueError("NB2 does not reference the selected NB1 run")
     for key in ("data_version", "mapping_version"):
@@ -89,19 +92,22 @@ def load_project(root: str | Path | None = None) -> ProjectRuns:
 
     serving_root = project_root / "hm_serving"
     serving_run = serving = None
+    serving_warning = None
     if (serving_root / "LATEST.json").is_file():
         serving_run, serving = _load_run(serving_root)
-        for key in ("data_version", "mapping_version"):
-            if serving.get(key) != nb1.get(key):
-                raise ValueError(f"Final model {key} mismatch")
-        if serving.get("nb1_run_id") != nb1["run_id"] or serving.get("nb2_run_id") != nb2["run_id"]:
-            raise ValueError("Final model references a different NB1/NB2 run")
-        if serving.get("selection_lock_sha256") != nb2["selection_lock_sha256"]:
-            raise ValueError("Final model references a different selection lock")
         if serving.get("schema_version") != "hm_serving_v1":
             raise ValueError("Unsupported final model schema")
+        if (serving.get("nb1_run_id") != nb1["run_id"]
+                or serving.get("nb2_run_id") != nb2["run_id"]
+                or serving.get("selection_lock_sha256") != nb2["selection_lock_sha256"]
+                or any(serving.get(key) != nb1.get(key) for key in ("data_version", "mapping_version"))):
+            serving_warning = (
+                "hm_serving hiện thuộc một lần chạy NB2 khác. Đã tắt mốc F để tránh ghép "
+                "nhầm mô hình; hãy chạy lại Train_Final với gói hm_nb2 đang được chọn."
+            )
+            serving_run = serving = None
     runs = ProjectRuns(project_root, nb1_root, nb1_run, nb1, nb2_root, nb2_run, nb2,
-                       serving_root if serving else None, serving_run, serving)
+                       serving_root if serving else None, serving_run, serving, serving_warning)
     for name in ("transactions", "cohort", "user_map", "item_map", "articles", "protocol", "demo_history"):
         runs.nb1_artifact(name)
     for name in nb2["artifacts"]:
@@ -109,6 +115,19 @@ def load_project(root: str | Path | None = None) -> ProjectRuns:
     lock = runs.nb2_artifact("selection_lock")
     if hashlib.sha256(lock.read_bytes()).hexdigest() != nb2["selection_lock_sha256"]:
         raise ValueError("Selection lock checksum does not match NB2 manifest")
+    if str(nb2.get("experiment_variant", "")).startswith("A5_"):
+        selection = read_json(lock)
+        if (selection.get("selected_candidate_id") != nb2.get("selected_candidate_id")
+                or selection.get("selected_als_params") != nb2.get("selected_als_params")
+                or selection.get("interaction_signal") != nb2.get("interaction_signal")):
+            raise ValueError("A5 selection lock does not match its manifest")
+        for window in ("V", "T"):
+            model = safe_path(nb2_run, nb2["models"][window])
+            if not model.is_dir() or any(
+                not (model / factor).is_dir() or not next((model / factor).rglob("*.parquet"), None)
+                for factor in ("userFactors", "itemFactors")
+            ):
+                raise ValueError(f"A5 model {window} is incomplete")
     return runs
 
 

@@ -10,7 +10,7 @@ import streamlit as st
 from hm_assistant import (CLAUDE_MODEL, GEMINI_ENV_KEYS, GEMINI_RETRY_NEXT_MODEL, METHODS, WINDOWS, Answer,
                           DataTools, answer_claude, answer_gemini, answer_offline, claude_client, gemini_client,
                           pick_gemini_models)
-from hm_demo_data import ProjectRuns, predict_customer
+from hm_demo_data import ProjectRuns, model_context, predict_customer
 from hm_ui import hero, product_cards, product_strip, product_thumbnail, section, side_label
 
 SUGGESTIONS = [
@@ -28,7 +28,8 @@ TIME_AXES = {"Tháng", "Ngày", "Tuần bắt đầu"}
 
 
 @st.cache_resource(show_spinner=False)
-def get_tools(root: str, nb1_run_id: str, _runs: ProjectRuns, _lookup: pd.DataFrame) -> DataTools:
+def get_tools(root: str, nb1_run_id: str, nb2_run_id: str, serving_run_id: str | None,
+              _runs: ProjectRuns, _lookup: pd.DataFrame) -> DataTools:
     return DataTools(_runs, _lookup)
 
 
@@ -134,7 +135,12 @@ def _gallery(frame: pd.DataFrame, limit: int = 12) -> None:
 
 def _render_prediction(action: dict, msg_idx: int, res_idx: int, runs: ProjectRuns, lookup: pd.DataFrame) -> None:
     store = st.session_state.setdefault("chat_predictions", {})
-    key = f"{msg_idx}:{res_idx}"
+    try:
+        context = model_context(runs, action["window"])
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    key = f"{msg_idx}:{res_idx}:{context['run_id']}"
     with st.container(border=True):
         st.markdown(f"**Dự đoán 12 sản phẩm** · khách `{action['customer_id'][:16]}…` · "
                     f"{WINDOWS[action['window']]} · {METHODS[action['method']]}")
@@ -186,7 +192,8 @@ def _render_prediction(action: dict, msg_idx: int, res_idx: int, runs: ProjectRu
 
 
 def render_chat(runs: ProjectRuns, lookup: pd.DataFrame) -> None:
-    tools = get_tools(str(runs.root), runs.nb1["run_id"], runs, lookup)
+    tools = get_tools(str(runs.root), runs.nb1["run_id"], runs.nb2["run_id"],
+                      runs.serving["run_id"] if runs.serving else None, runs, lookup)
     messages = st.session_state.setdefault("chat_messages", [])
 
     with st.sidebar:

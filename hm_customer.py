@@ -9,7 +9,7 @@ import pyarrow.compute as pc
 import pyarrow.dataset as ds
 import streamlit as st
 
-from hm_demo_data import ProjectRuns, predict_customer, read_json
+from hm_demo_data import ProjectRuns, model_context, predict_customer, read_json
 from hm_ui import hero, kpis, product_cards, product_strip, product_thumbnail, section
 
 DATA_END = date(2020, 9, 22)
@@ -251,7 +251,7 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
     section("08", "Lần mua tiếp theo, khách có thể thích gì?")
     windows = ["F", "T", "V"] if runs.serving else ["T", "V"]
     label = "tuần 23–29/09/2020 (mô hình học đến 22/09/2020)" if runs.serving else "tuần test 16–22/09/2020"
-    key = ("cx_pred", customer, windows[0])
+    key = ("cx_pred", customer, windows[0], model_context(runs, windows[0])["run_id"])
     if st.button(f"▶ Dự đoán 12 sản phẩm bằng ALS cho {label}", key="cx_predict", type="primary"):
         with st.spinner("Đang tính điểm ALS…"):
             try:

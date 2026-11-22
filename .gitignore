@@ -2,8 +2,10 @@ H&M Personalized Fashion Recommendations/
 hm_nb1/runs/
 hm_nb1b/runs/
 hm_nb2/runs/
-hm_nb2_v1/runs/
 hm_serving/runs/
+hm_lgbm_standalone/
+hm_*_export_*.zip
+hm_serving_final.zip
 __results___files/
 __pycache__/
 .venv/

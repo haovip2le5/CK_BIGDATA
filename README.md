@@ -1,20 +1,25 @@
-# H&M: dự đoán cho một khách hàng cụ thể
+# H&M: gợi ý từ gói Time30 do A5 xuất
 
 Bản này chuyển màn hình chính sang chọn/nhập khách → Tạo 12 gợi ý → xem thẻ sản phẩm.
 Nút dự đoán tính điểm mới từ factor ALS đã lưu. Không lấy lại danh sách của 20 khách demo để giả làm kết quả tính mới.
 Bạn có thể nhập bất kỳ `customer_id` trong danh mục NB1. Nếu chưa có factor ở mốc đã chọn, giao diện ghi rõ việc dùng Popularity dự phòng.
 
-## 1. Chạy ngay với mô hình NB2 đang có
+## 1. Chạy với gói `hm_nb2` do A5 xuất
 
-Giải nén bộ code và đặt ba file `.py` cùng cấp với hai thư mục output:
+Chạy [notebook A5](caitien/a5-als-time30-deep-tuning-vs-repeat.ipynb) với output NB1. Sau khi A5 hoàn tất và báo `READY`, giải nén ZIP bằng công cụ hỗ trợ đường dẫn dài rồi đặt thư mục `hm_nb2` mới cạnh ứng dụng. Kiểm tra `experiment_variant`, `selected_candidate_id` và `run_id` trong manifest để biết cấu hình thực sự được chọn. `A4_CTRL` chỉ là tên một ứng viên được A5 tự huấn luyện và đánh giá; A5 không cần thư mục output A4.
+
+Workspace hiện dùng `hm_nb2` từ A5 run `20261121T060945Z_0f0cbf88`, `hm_serving` từ Train_Final run `20261121T105819Z_2de747dc`, và `hm_lgbm_standalone` run `20261121T104813Z_0c661735`. Các output NB2/serving cũ đã được dọn khỏi workspace. Ứng dụng hiển thị run thực tế ở thanh bên.
+
+Đặt các file ứng dụng cùng cấp với hai thư mục output:
 
 - `streamlit_app.py`: giao diện chính, thẻ sản phẩm, chọn khách, nút dự đoán.
 - `hm_demo_data.py`: kiểm tra output, đọc lịch sử khách và tính điểm từ factor.
-- `hm_dashboard.py`: giữ trang báo cáo NB1/NB2 từ phiên bản bạn gửi.
+- `hm_dashboard.py`: hiển thị báo cáo NB1 và kết quả của run `hm_nb2` đang được chọn.
 - `hm_nb1/`: giữ đầy đủ `LATEST.json`, `ingestion/`, `runs/`.
-- `hm_nb2/`: giữ đầy đủ `LATEST.json`, `runs/`, bao gồm thư mục `models`.
+- `hm_nb2/`: gói A5 đã xuất, giữ đầy đủ `LATEST.json`, `runs/`, `models/V_als` và `models/T_als`.
 - `images/`: tùy chọn, ảnh sản phẩm thật từ bộ dữ liệu H&M.
-- `hm_serving/`: tùy chọn, mô hình cuối sau bước 2 bên dưới.
+- `hm_serving/`: mô hình cuối sau bước 2 bên dưới, dùng cùng run A5.
+- `hm_lgbm_standalone/`: kết quả so sánh LightGBM độc lập; không dùng làm mô hình suy luận của app.
 
 Mở Terminal trong thư mục chứa `streamlit_app.py` và chạy trên Windows:
 
@@ -25,7 +30,7 @@ py -m streamlit run streamlit_app.py
 
 Nếu bạn đang dùng môi trường ảo có Python riêng, thay `py` bằng `python` cho cả hai lệnh.
 Giao diện đọc factor bằng NumPy/PyArrow, không cần khởi chạy Spark hoặc cài Java trên máy demo.
-Không cần sửa notebook NB1/NB2 đã chạy. App có thể cần vài giây để đọc Parquet lần đầu;
+App có thể cần vài giây để đọc Parquet lần đầu;
 thời gian phụ thuộc ổ đĩa và phạm vi dữ liệu. Trọng số sản phẩm được giữ trong bộ nhớ để dùng lại.
 
 Mở “Thiết lập dữ liệu” ở thanh bên nếu output đang ở một vị trí khác.
@@ -37,25 +42,28 @@ Các khách mẫu chỉ là lối chọn nhanh, không giới hạn phạm vi su
 Mô hình T của NB2 học đến **15/09/2020**, phục vụ cửa sổ test **16–22/09/2020**.
 Đó là dự đoán tương lai so với mốc train, nhưng vẫn thuộc giai đoạn có dữ liệu để đối chiếu.
 
-Để học đủ **31.788.324 dòng đến 22/09/2020** bằng tín hiệu ALS đã chọn trong NB2 mở rộng, dùng `Train_Final_HM_Sau_Danh_Gia.ipynb`:
+Để học đủ **31.788.324 dòng đến 22/09/2020** bằng tín hiệu ALS được A5 khóa trong `hm_nb2`, dùng `Train_Final_HM_Sau_Danh_Gia.ipynb`:
 
 1. Import notebook trên Kaggle.
-2. Add Input đúng một output NB1 và **output NB2 mở rộng** đã chạy thành công. Không gắn NB2 cũ cho bước này.
+2. Add Input đúng một output NB1 và **output `hm_nb2` mới của A5** đã chạy thành công.
 3. Giữ CPU. Save Version → Save & Run All.
 4. Chờ dòng cuối `FINAL MODEL: READY`.
-5. Tải thư mục `hm_serving` trong Output. Trên máy chạy app, đặt nó cạnh `hm_nb1` và **đúng output NB2 mở rộng dưới tên `hm_nb2`**. Không ghép mô hình cuối mới với NB2 cũ.
+5. Tải thư mục `hm_serving` trong Output. Trên máy chạy app, đặt nó cạnh `hm_nb1` và **đúng gói A5 dưới tên `hm_nb2`**. Nếu `hm_serving` còn thuộc run cũ, ứng dụng tắt mốc F và báo cần huấn luyện lại.
 6. Tải lại app; màn hình sẽ có lựa chọn “Sau dữ liệu”, mặc định dùng mô hình cuối.
 
-Notebook đọc tham số ALS và tín hiệu tương tác đã khóa trên rolling validation của NB2 mở rộng. Với output hiện có, tín hiệu là `time_decay` half-life 30 ngày. Notebook tính tuổi giao dịch tại ngày cuối nguồn, fit một lần bằng toàn bộ accepted data,
+Notebook đọc tham số ALS và tín hiệu tương tác đã khóa trên validation của A5; ứng viên được chọn có thể dùng `time_decay` hoặc `time_decay_log`, cùng half-life 30 ngày theo cấu hình mặc định. Notebook tính tuổi giao dịch tại ngày cuối nguồn, fit một lần bằng toàn bộ accepted data,
 lưu/nạp lại mô hình và kiểm tra. Nó không thay đổi NB2 và không ghi thêm điểm test cho mô hình cuối.
 Ngày gợi ý được tính từ ngày cuối nguồn + 1, mặc định 7 ngày; với H&M này là **23–29/09/2020**.
-Không có nhãn của tuần này để chấm MAP/Recall. Chưa chạy trên dữ liệu H&M thật trong môi trường phát triển;
-kiểm thử tích hợp dùng dữ liệu tổng hợp tách riêng, không được đưa vào báo cáo thực nghiệm của nhóm.
+Không có nhãn của tuần này để chấm MAP/Recall. Train_Final đã hoàn tất trên Kaggle với run `20261121T105819Z_2de747dc` và lưu output `hm_serving` trong workspace.
 
 Gợi ý là danh sách xếp hạng sở thích ước lượng. Mô hình không dự đoán chắc chắn khách mua món nào,
 ngày mua, số lượng hoặc số tiền, và không tự biết xu hướng sau năm 2020.
 
-## 3. Hiện ảnh sản phẩm
+## 3. Bài báo và đối chiếu LightGBM
+
+`python scripts/build_hm_article.py` đọc NB1 và `hm_nb2` để tạo `Bai_bao_khoa_hoc_HM_Spark_ALS_A5.docx` từ đúng cấu hình và điểm đã lưu. Nếu `hm_lgbm_standalone/` có output `ready` tham chiếu cùng run A5, script đưa thêm bảng đối chiếu LightGBM vào bài. Script dừng khi `hm_nb2` không phải output A5. Báo cáo Word cuối là `report_1_bo_sung_day_du_da_can_le_A5_LightGBM.docx`. Việc xuất PDF thực hiện sau khi bạn yêu cầu.
+
+## 4. Hiện ảnh sản phẩm
 
 NB1/NB2 không xuất ảnh. Muốn có ảnh trong thẻ, giữ ảnh thật của bộ H&M trong thư mục `images`.
 Hai dạng đường dẫn được hỗ trợ:
@@ -69,7 +77,7 @@ Hoặc nhập đường dẫn thư mục ảnh ở Thiết lập dữ liệu. �
 ALS hiện tại học từ mã khách, mã sản phẩm và số lượt mua. Không có ảnh thì thẻ hiện tên/nhóm/màu và thông báo chưa có ảnh.
 App không tải hoặc tạo ảnh giả, không gán nhãn đoán cho ảnh thiếu.
 
-## 4. Cách trình bày demo
+## 5. Cách trình bày demo
 
 1. Chọn một khách và mở lịch sử mua; bảng lấy giao dịch đúng khách trước mốc mô hình, không chỉ mẫu NB1.
 2. Dùng ALS để cho thấy điểm được tính từ mô hình đã học và nhận 12 thẻ gợi ý.
@@ -104,3 +112,22 @@ Tài liệu cơ chế ALS: https://spark.apache.org/docs/4.0.4/ml-collaborative-
 Chạy trên máy: `py -m pip install pyspark` (cần Java 17+), mở notebook và Run All trong thư mục chứa `hm_nb1`.
 Trên Kaggle: Add Input output NB1, CPU, Save & Run All. Thời gian chỉ so sánh trong cùng một lần chạy;
 lần chạy kèm theo dùng Spark 4.2.0 trên Windows, khác môi trường Kaggle của NB1 (Spark 4.0.4).
+
+## 7. Kiểm tra dự án và tạo báo cáo
+
+Các script báo cáo và kiểm tra cần thêm thư viện ngoài nhóm chạy app:
+
+```powershell
+python -m pip install -r requirements-report.txt
+python scripts/check_project.py --ui
+```
+
+Lệnh kiểm tra cú pháp Python/notebook, đọc metadata Parquet, đối chiếu bảng Word với output,
+thử gợi ý V/T/F, lọc sản phẩm đã mua, ảnh sản phẩm, trợ lý offline và bốn trang Streamlit.
+Đây là kiểm tra trên output đã lưu; không huấn luyện lại Spark hoặc gọi API AI.
+Chỉ chạy kiểm tra giao diện bằng `python scripts/check_project.py --ui-only`.
+
+Tạo bài báo A5 bằng `python scripts/build_hm_article.py`. Script báo cáo đầy đủ
+`scripts/update_report_a5_word.py` dùng mẫu `scripts/report_source.docx` và số liệu của bộ run hiện tại.
+Các script xem trước bằng Word cần Windows và Microsoft Word được cài sẵn.
+Nên cài thư viện trong môi trường ảo riêng nếu môi trường Python chung có xung đột gói.

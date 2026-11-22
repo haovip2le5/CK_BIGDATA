@@ -1,6 +1,6 @@
 # Giao diện demo H&M PySpark
 
-Ứng dụng đọc các output đã lưu trong `hm_nb1` và `hm_nb2`. Nó không chạy lại NB1/NB2, không huấn luyện ALS và không tải bảng giao dịch 31,8 triệu dòng. Nút suy luận ALS đọc factor của mô hình đã lưu để tính top-12 cho một khách demo.
+Ứng dụng đọc output `hm_nb1`, gói `hm_nb2` do A5 xuất và mô hình cuối `hm_serving` của Train_Final. Nó không chạy lại notebook hoặc huấn luyện ALS. Nút suy luận ALS đọc factor V/T hoặc F đã lưu để tính top-12 cho khách có factor. Output `hm_lgbm_standalone` dùng để đối chiếu thực nghiệm, không làm nguồn dự đoán của app.
 
 ## Chạy trên máy
 
@@ -11,12 +11,13 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-Ứng dụng cần `hm_nb1/LATEST.json` và `hm_nb2/LATEST.json` cùng các artifact mà manifest của hai lần chạy chỉ tới. Nếu đặt output ở thư mục khác, đặt biến môi trường `HM_PROJECT_ROOT` thành đường dẫn tới thư mục chứa cả `hm_nb1` và `hm_nb2` trước khi chạy.
+Ứng dụng cần `hm_nb1/LATEST.json`, `hm_nb2/LATEST.json` và `hm_serving/LATEST.json` cùng các artifact mà manifest chỉ tới. Nếu đặt output ở thư mục khác, đặt biến môi trường `HM_PROJECT_ROOT` thành đường dẫn tới thư mục chứa cả ba thư mục trước khi chạy. Thanh bên hiển thị biến thể, ứng viên và run đang được đọc để tránh nhầm gói cũ với A5.
 
-## Ba khu vực
+## Bốn trang giao diện
 
-1. **Quản lý & chất lượng:** quy mô, ngày, kênh, dữ liệu thiếu, kiểm chứng nạp lại và manifest.
-2. **Tra cứu & hiệu năng:** lịch sử 20 khách demo, benchmark truy vấn, dung lượng và đường cong quy mô.
-3. **Gợi ý & đánh giá:** so sánh MAP@12/Recall@12, top-12 theo khách/phương pháp/cửa sổ, warm/cold và suy luận lại từ mô hình ALS.
+1. **Gợi ý cho khách hàng:** tạo top-12 bằng factor V/T của A5 hoặc factor F của Train_Final; nhận mã khách trong danh mục NB1.
+2. **Tra cứu khách hàng:** hồ sơ, lịch sử mua và ảnh sản phẩm của khách được chọn.
+3. **Trợ lý hỏi đáp:** truy vấn dữ liệu ở chế độ offline hoặc dùng API AI khi được cấu hình.
+4. **Báo cáo & kiểm chứng:** chất lượng dữ liệu, benchmark, NB1B và kết quả đánh giá A5.
 
-Gợi ý và chỉ số là backtest ở hai cửa sổ tháng 9/2020, trên cohort đã công bố. Không diễn giải chúng là dự đoán mua hàng trực tiếp ngày hiện tại. ALS chỉ suy luận trực tiếp cho khách đã có factor; output NB2 dùng fallback khi thiếu factor.
+Các chỉ số V/T là backtest tháng 9/2020 trên cohort đã công bố. Mốc F dự đoán cho 23–29/09/2020, chưa có nhãn để chấm điểm. ALS tính điểm cho khách có factor; khách thiếu factor được bổ sung sản phẩm phổ biến.
