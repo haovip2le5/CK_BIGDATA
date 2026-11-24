@@ -104,6 +104,9 @@ class DataTools:
 
     def _scan(self, start: date, end: date, columns: list[str], channel: int | None = None,
               extra: ds.Expression | None = None) -> pa.Table:
+        if channel is not None and (isinstance(channel, bool) or not isinstance(channel, (int, np.integer))
+                                    or int(channel) not in (1, 2)):
+            raise ValueError("Kênh bán không hợp lệ. Dữ liệu chỉ hỗ trợ kênh 1 hoặc kênh 2.")
         expr = ((ds.field("t_dat") >= pa.scalar(start, pa.date32())) &
                 (ds.field("t_dat") <= pa.scalar(end, pa.date32())))
         if channel in (1, 2):
@@ -217,7 +220,9 @@ class DataTools:
 
     def top_articles(self, start_date: str | None = None, end_date: str | None = None, n: int = 10,
                      channel: int | None = None, product_group: str | None = None) -> ToolResult:
-        n = max(1, min(int(n or 10), 50))
+        if isinstance(n, bool) or not isinstance(n, (int, np.integer)) or not 1 <= int(n) <= 50:
+            raise ValueError("Số sản phẩm trong Top phải là số nguyên từ 1 đến 50.")
+        n = int(n)
         s, e = self._range(start_date, end_date, default=LAST_WEEK)
         group = self._group(product_group)
         extra = ds.field("article_id").isin(self._articles_in_group(group)) if group else None
@@ -314,11 +319,11 @@ class DataTools:
                 f"Tuần bán nhiều nhất bắt đầu {best['Tuần bắt đầu']} với {fmt_int(best['Lượt mua'])} lượt.")
         return ToolResult(f"Sản phẩm {article_id}", text, weekly, {"x": "Tuần bắt đầu", "y": "Lượt mua"})
 
-    def propose_prediction(self, customer_id: str, window: str = "F", method: str = "recent_repeat_als_popularity") -> ToolResult:
+    def propose_prediction(self, customer_id: str, window: str = "F", method: str = "als") -> ToolResult:
         window = window if window in WINDOWS else "F"
         if window == "F" and self.runs.serving is None:
             window = "T"
-        method = method if method in METHODS else "recent_repeat_als_popularity"
+        method = method if method in METHODS else "als"
         resolved = self.resolve_customer(customer_id)
         if isinstance(resolved, list):
             frame = pd.DataFrame({"Mã khách khớp": resolved})
@@ -334,7 +339,7 @@ class DataTools:
             return ToolResult("Lỗi", f"Không có công cụ {name}.", is_error=True)
         try:
             return handler(self, **(args or {}))
-        except (ValueError, TypeError, KeyError) as exc:
+        except (ValueError, TypeError, KeyError, OSError) as exc:
             return ToolResult("Không thực hiện được", str(exc), is_error=True)
 
 
@@ -381,7 +386,7 @@ TOOLS = [
     {"name": "propose_prediction",
      "description": ("Chuẩn bị dự đoán 12 sản phẩm cho một khách. KHÔNG chạy mô hình: chỉ tạo nút trên giao diện, "
                      "mô hình chạy khi người dùng bấm. window: F = 23–29/09/2020 (mô hình cuối), T = tuần test, "
-                     "V = tuần validation. method mặc định là hybrid recent_repeat_als_popularity."),
+                     "V = tuần validation. method mặc định là als (ALS Time30 từ cấu hình A5 đã khóa)."),
      "input_schema": {"type": "object", "properties": {
          "customer_id": {"type": "string"}, "window": {"type": "string", "enum": list(WINDOWS)},
          "method": {"type": "string", "enum": list(METHODS)}},
@@ -395,14 +400,14 @@ Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào câu hỏi.
 Quy tắc:
 - Mọi con số phải lấy từ kết quả công cụ; không tự đoán hay nhớ số liệu. Nếu công cụ báo lỗi, nói rõ lỗi và gợi ý cách hỏi lại.
 - Ngày truyền vào công cụ dạng YYYY-MM-DD. "Tuần cuối" là 2020-09-16 đến 2020-09-22. Dữ liệu không có năm 2021 trở đi.
-- Cột price đã được chuẩn hoá trong bộ dữ liệu gốc, chưa rõ đơn vị tiền; gọi là "giá trị (thang gốc)", không quy ra đồng hay đô.
+- Cột price giữ nguyên thang giá của nguồn, chưa rõ đơn vị tiền; gọi là "giá trị (thang gốc)", không quy ra đồng hay đô.
 - So sánh hai khoảng thời gian thì phải so trên cùng số ngày. Dữ liệu dừng ở 22/09/2020 (và bắt đầu 20/09/2018), nên
   tháng 9/2020 chỉ có 22 ngày, tháng 9/2018 chỉ có 11 ngày. Khi một khoảng bị cắt như vậy, gọi lại công cụ cho khoảng
   đối chứng có cùng ngày bắt đầu và kết thúc (ví dụ 01–22/09/2019 so với 01–22/09/2020), hoặc so trung bình mỗi ngày.
   Không kết luận tăng/giảm từ hai khoảng dài ngắn khác nhau.
 - Tự tính phần trăm thì ghi rõ công thức và hai con số dùng để tính.
 - sales_channel_id chỉ có 1 và 2; bộ dữ liệu không công bố kênh nào là online, nên chỉ gọi "kênh 1", "kênh 2".
-- Khi người dùng muốn dự đoán/gợi ý sản phẩm cho khách, gọi propose_prediction. Công cụ này không chạy mô hình; hãy nói người dùng bấm nút bên dưới để chạy.
+- Khi người dùng muốn dự đoán/gợi ý sản phẩm cho khách, gọi propose_prediction, mặc định method="als". Chỉ chọn hybrid hoặc baseline khi người dùng yêu cầu. Công cụ này không chạy mô hình; hãy nói người dùng bấm nút bên dưới để chạy.
 - Bảng kết quả của công cụ đã hiển thị cho người dùng; chỉ nêu ý chính và con số quan trọng, đừng chép lại cả bảng."""
 
 
@@ -418,31 +423,50 @@ def _to_date(d: str, m: str, y: str) -> date:
 
 
 def parse_dates(q: str) -> tuple[str | None, str | None]:
-    """Return ISO start/end from Vietnamese date phrases in accent-stripped lowercase text."""
-    dmy = r"(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})"
-    found = re.findall(dmy, q)
-    try:
-        if len(found) >= 2:
-            a, b = _to_date(*found[0]), _to_date(*found[1])
-            return min(a, b).isoformat(), max(a, b).isoformat()
-        if len(found) == 1:
-            d = _to_date(*found[0])
-            if re.search(r"tuan\s+(co\s+ngay\s+)?" + dmy, q):
-                monday = d - timedelta(days=d.weekday())
-                return monday.isoformat(), (monday + timedelta(days=6)).isoformat()
-            return d.isoformat(), d.isoformat()
-    except ValueError:
-        return None, None
-    month = re.search(r"thang\s+(\d{1,2})\s*(?:/|nam|-)\s*(\d{4})", q)
-    if month:
-        m, y = int(month.group(1)), int(month.group(2))
-        if 1 <= m <= 12:
-            start = date(y, m, 1)
-            end = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1))
-            return start.isoformat(), end.isoformat()
-    year = re.search(r"nam\s+(20\d{2})", q)
-    if year:
-        y = int(year.group(1))
+    """Parse supported calendar scopes; explicit invalid dates never become an unfiltered query."""
+    q = strip_accents(q).lower()
+    date_token = r"(?<!\d)(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{4})(?!\d)"
+    found = list(re.finditer(date_token, q))
+    parsed = []
+    for match in found:
+        token = match.group()
+        parts = re.split(r"[/.-]", token)
+        try:
+            value = date(int(parts[0]), int(parts[1]), int(parts[2])) if len(parts[0]) == 4 else _to_date(*parts)
+        except ValueError as exc:
+            raise ValueError(f"Ngày '{token}' không hợp lệ. Hãy dùng ngày có thật theo DD/MM/YYYY hoặc YYYY-MM-DD.") from exc
+        parsed.append(value)
+    if len(parsed) > 2:
+        raise ValueError("Mỗi câu hỏi offline hỗ trợ một ngày hoặc một khoảng gồm hai ngày. Hãy tách câu hỏi để so sánh nhiều khoảng.")
+    if len(parsed) == 2:
+        if parsed[0] > parsed[1]:
+            raise ValueError("Ngày bắt đầu phải không muộn hơn ngày kết thúc.")
+        return parsed[0].isoformat(), parsed[1].isoformat()
+    if len(parsed) == 1:
+        d = parsed[0]
+        if re.search(r"tuan\s+(?:co\s+ngay\s+)?" + date_token, q):
+            monday = d - timedelta(days=d.weekday())
+            return monday.isoformat(), (monday + timedelta(days=6)).isoformat()
+        return d.isoformat(), d.isoformat()
+    month_tokens = list(re.finditer(r"thang\s+(\d{1,2})\s*(?:/|(?:cua\s+)?nam|-)\s*(\d{4})\b", q))
+    if len(month_tokens) > 1:
+        raise ValueError("Mỗi câu hỏi offline hỗ trợ một tháng. Hãy ghi khoảng ngày đầy đủ hoặc tách câu hỏi.")
+    if month_tokens:
+        m, y = map(int, month_tokens[0].groups())
+        if not 1 <= m <= 12 or not 1 <= y <= 9998:
+            raise ValueError("Tháng/năm không hợp lệ. Hãy ghi tháng từ 1 đến 12, ví dụ tháng 8/2020.")
+        start = date(y, m, 1)
+        end = date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1)
+        return start.isoformat(), end.isoformat()
+    if re.search(r"\b(?:ngay|thang)\s+\d|\b\d{1,4}[/.-]\d{1,2}[/.-]\d{1,4}\b", q):
+        raise ValueError("Chưa đọc được ngày/tháng đã nhập. Hãy ghi DD/MM/YYYY, YYYY-MM-DD hoặc tháng M/YYYY.")
+    years = re.findall(r"\bnam\s+(\d+)\b", q)
+    if len(years) > 1:
+        raise ValueError("Mỗi câu hỏi offline hỗ trợ một năm. Hãy ghi khoảng ngày đầy đủ hoặc tách câu hỏi.")
+    if years:
+        y = int(years[0])
+        if len(years[0]) != 4 or not 1 <= y <= 9999:
+            raise ValueError("Năm không hợp lệ. Hãy ghi năm gồm 4 chữ số, ví dụ năm 2020.")
         return date(y, 1, 1).isoformat(), date(y, 12, 31).isoformat()
     if re.search(r"tuan (cuoi|gan nhat|moi nhat)", q):
         return LAST_WEEK[0].isoformat(), LAST_WEEK[1].isoformat()
@@ -457,25 +481,39 @@ def plan_offline(question: str, groups: list[str]) -> tuple[str, dict] | None:
     dates = {k: v for k, v in {"start_date": start, "end_date": end}.items() if v}
     customer = next((m for m in re.findall(r"\b[0-9a-f]{6,64}\b", q) if re.search(r"[a-f]", m)), None)
     article = re.search(r"\b(0?\d{9})\b", q)
-    channel = re.search(r"kenh\s*([12])\b", q)
-    n = re.search(r"top\s*(\d{1,2})", q)
+    channel_tokens = re.findall(r"\bkenh\s*(-?\d+(?:[.,]\d+)?)\b", q)
+    if any(value not in ("1", "2") for value in channel_tokens):
+        raise ValueError("Kênh bán không hợp lệ. Dữ liệu chỉ hỗ trợ kênh 1 hoặc kênh 2.")
+    if len(set(channel_tokens)) > 1:
+        raise ValueError("Mỗi câu hỏi offline chọn một kênh. Để xem cả hai, hãy hỏi 'theo kênh' mà không chọn số kênh.")
+    if re.search(r"\bkenh\s*[12]\s*(?:va|hoac|&|/)\s*\d", q):
+        raise ValueError("Mỗi câu hỏi offline chọn một kênh. Để xem cả hai, hãy hỏi 'theo kênh' mà không chọn số kênh.")
+    channel = int(channel_tokens[0]) if channel_tokens else None
+    top_token = re.search(r"\btop\s*(-?\d+(?:[.,]\d+)?)\b", q)
+    n = None
+    if top_token:
+        value = top_token.group(1)
+        if not value.isdigit() or not 1 <= int(value) <= 50:
+            raise ValueError("Số sản phẩm trong Top phải là số nguyên từ 1 đến 50.")
+        n = int(value)
     group = next((g for g in sorted(groups, key=len, reverse=True) if strip_accents(g).lower() in q), None)
-    common = {**({"channel": int(channel.group(1))} if channel else {}), **({"product_group": group} if group else {})}
+    common = {**({"channel": channel} if channel is not None else {}), **({"product_group": group} if group else {})}
 
     if re.search(r"du doan|goi y|nen mua|se mua|recommend", q):
         if not customer:
             return "need_customer", {}
         window = "T" if "test" in q else "V" if "validation" in q else "F"
-        method = ("als" if re.search(r"\bals\b", q) and "hybrid" not in q and "ket hop" not in q
-                  else "popularity" if "pho bien" in q and "mua lai" not in q
-                  else "recent_repeat_als_popularity")
+        method = ("recent_repeat_als_popularity" if re.search(r"hybrid|ket hop|mo hinh lai", q)
+                  else "recent_repeat_popularity" if "mua lai" in q and "als" not in q
+                  else "popularity" if "pho bien" in q and "als" not in q
+                  else "als")
         return "propose_prediction", {"customer_id": customer, "window": window, "method": method}
     if customer:
         return "customer_lookup", {"customer_id": customer, **dates}
     if article:
         return "article_stats", {"article_id": article.group(1), **dates}
     if re.search(r"ban chay|top|pho bien|mua nhieu nhat|nhieu luot", q):
-        return "top_articles", {**dates, **common, **({"n": int(n.group(1))} if n else {})}
+        return "top_articles", {**dates, **common, **({"n": n} if n is not None else {})}
     keyword = re.search(r"\btim\b(.*)$|\bten (?:la|co chu)\b(.*)$", q)
     if keyword:
         word = (keyword.group(1) or keyword.group(2) or "").strip(" \"'?.")
@@ -483,7 +521,8 @@ def plan_offline(question: str, groups: list[str]) -> tuple[str, dict] | None:
         word = re.sub(r"^\s*(?:kiem\s+)?(?:cac\s+|nhung\s+)?(?:san pham|mon|hang)?\s*(?:co\s+)?(?:ten\s+)?(?:la\s+|chua\s+)?",
                       "", word).strip()
         if word:
-            return "find_articles", {"keyword": word, **({"product_group": group} if group else {})}
+            return "find_articles", {"keyword": word, **({"product_group": group} if group else {}),
+                                     **({"n": n} if n is not None else {})}
     if re.search(r"tong quan|du lieu co gi|bao nhieu khach hang|gioi thieu", q):
         return "dataset_overview", {}
     if re.search(r"doanh thu|giao dich|luot mua|bao nhieu|thong ke|so luong|xu huong|theo (ngay|tuan|thang|kenh|nhom)", q):
@@ -503,11 +542,14 @@ OFFLINE_HELP = """Mình chưa hiểu câu hỏi này ở chế độ offline. B�
 - **Sản phẩm:** "Tìm sản phẩm tên jacket", "Sản phẩm 0706016001 bán thế nào"
 - **Dự đoán:** "Dự đoán cho khách 000172a9c3" (bấm nút để chạy mô hình)
 
-Nhập API key Gemini (miễn phí ở aistudio.google.com) ở thanh bên trái để hỏi tự do hơn."""
+Chế độ offline dùng các quy tắc đã lập trình. Bạn có thể bật kết nối AI tùy chọn để hiểu cách diễn đạt linh hoạt hơn."""
 
 
 def answer_offline(tools: DataTools, question: str) -> Answer:
-    plan = plan_offline(question, tools.groups)
+    try:
+        plan = plan_offline(question, tools.groups)
+    except ValueError as exc:
+        return Answer("⚠️ " + str(exc))
     if plan is None:
         return Answer(OFFLINE_HELP)
     name, args = plan

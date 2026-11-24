@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 
 import pandas as pd
 import streamlit as st
 
-from hm_demo_data import infer_als, load_nb1b, load_project, load_tables
-from hm_ui import default_image_source, hero, product_strip, side_label
+from hm_demo_data import infer_als, load_lightgbm_comparison, load_nb1b, load_project, load_tables
+from hm_ui import default_image_source, hero, kpis, product_strip, side_label
 
 SOURCE_LABELS = {"als": "ALS", "recent_repeat": "Mua lại", "popularity": "Phổ biến",
                  "popularity_fill": "Phổ biến bổ sung"}
@@ -23,6 +24,16 @@ METHODS = {
     "als": "ALS · mô hình đã học",
     "recent_repeat_als_popularity": "Hybrid · mua lại + ALS",
 }
+REPORT_METHODS = {
+    "popularity": "Phổ biến",
+    "recent_repeat_popularity": "Mua lại + phổ biến",
+    "als": "ALS A5",
+    "recent_repeat_als_popularity": "Lai A5",
+    "lgbm_standalone_sources": "LightGBM 13 đặc trưng",
+    "lgbm_standalone_full": "LightGBM 37 đặc trưng",
+}
+REPORT_WINDOWS = {"V": "Validation", "T": "Test"}
+REPORT_METRICS = {"map_at_12": "MAP@12", "recall_at_12": "Recall@12"}
 MANAGEMENT_CASES = {
     "fixture_first_ingest": "Nạp lần đầu thành công",
     "fixture_wrong_width_quarantined": "Dòng sai số cột bị đưa vào vùng cách ly",
@@ -55,6 +66,37 @@ def fmt_int(value: int | float) -> str:
 
 def percent(value: float, digits: int = 2) -> str:
     return f"{value * 100:.{digits}f}%".replace(".", ",")
+
+
+def prepare_history_dates(state, identity, minimum, maximum) -> None:
+    """Reset the demo-history widget when its customer's valid range changes."""
+    previous = state.get("history_dates")
+    valid = (isinstance(previous, (list, tuple)) and len(previous) <= 2
+             and all(isinstance(day, date) and minimum <= day <= maximum for day in previous))
+    if state.get("history_dates_identity") != identity or not valid:
+        state["history_dates"] = (minimum, maximum)
+    state["history_dates_identity"] = identity
+
+
+def model_summary(selection: dict, serving: dict | None) -> dict:
+    """Describe saved model choices without treating the observed best method as selected."""
+    params = selection.get("selected_als_params", {})
+    signal = selection.get("interaction_signal", {})
+    mode = signal.get("mode", "")
+    half_life = signal.get("half_life_days")
+    if mode == "time_decay" and half_life is not None:
+        name = f"ALS Time{float(half_life):g}"
+    elif mode == "time_decay_log" and half_life is not None:
+        name = f"ALS Time{float(half_life):g} + log"
+    else:
+        name = "Implicit ALS"
+    return {
+        "name": name,
+        "parameters": " · ".join(f"{key}={params[key]}" for key in ("rank", "maxIter", "regParam", "alpha") if key in params),
+        "candidate": selection.get("selected_candidate_id", selection.get("selected_als_config_id", "—")),
+        "method": METHODS.get(selection.get("selected_method"), selection.get("selected_method", "—")),
+        "final_status": "Sẵn sàng" if serving else "Chưa có mô hình final hợp lệ",
+    }
 
 
 def show_table(frame: pd.DataFrame, *, height: int | None = None) -> None:
@@ -250,12 +292,31 @@ def render_report(runs):
 
     # load_project / load_nb1b refuse any run whose all_checks_passed is not true.
     hero("Báo cáo & kiểm chứng · Đề tài 16",
-         "Quản lý giao dịch thương mại điện tử lớn",
+         "Báo cáo & kiểm chứng",
          "Kho giao dịch H&M xây bằng PySpark: nạp và kiểm tra chất lượng, lưu Parquet phân vùng theo tuần, "
          "nạp tăng dần có nhật ký phiên bản, đo hiệu năng truy vấn, rồi dùng kho này để gợi ý sản phẩm bằng ALS.",
          [("Lượt mua", fmt_int(overview["accepted_rows"])), ("Khách", fmt_int(overview["transaction_customers"])),
           ("Khoảng ngày", f"{overview['min_date']} → {overview['max_date']}"),
           ("Kiểm tra tự động", "đạt toàn bộ")])
+
+    summary = model_summary(selection, runs.serving)
+    kpis([
+        ("Mô hình nhóm chốt", summary["name"], "Cấu hình được A5 lựa chọn"),
+        ("Phương pháp demo", "ALS" if selection.get("selected_method") == "als" else summary["method"],
+         "Popularity dự phòng khi thiếu factor"),
+        ("Mô hình final", summary["final_status"], "Dùng cùng lựa chọn đã khóa của NB2"),
+    ], accent_first=True)
+    with st.expander("Cấu hình và phạm vi mô hình đang dùng"):
+        st.write("**" + summary["candidate"] + "**")
+        st.caption(summary["parameters"] or "Tham số đọc từ selection lock của NB2.")
+        signal = selection.get("interaction_signal", {})
+        if signal.get("all_prior_rows_retained"):
+            st.write("Dùng toàn bộ lịch sử trước mốc dự đoán; giao dịch cũ có trọng số giảm theo thời gian.")
+        if runs.serving:
+            st.write(f"Final học đến **{runs.serving['training_max_date']}**, gợi ý cho "
+                     f"**{runs.serving['prediction_start']} → {runs.serving['prediction_end']}**.")
+            st.caption("Cửa sổ sau dữ liệu chưa có nhãn để tính MAP@12 hoặc Recall@12.")
+        st.caption("Khách thiếu factor dùng sản phẩm phổ biến. Điểm ALS là điểm xếp hạng, không phải xác suất mua.")
 
     with st.sidebar:
         side_label("Phiên bản đang xem")
@@ -360,13 +421,18 @@ def render_report(runs):
         if not history.empty:
             minimum = history["t_dat"].min().date()
             maximum = history["t_dat"].max().date()
+            prepare_history_dates(st.session_state,
+                                  (str(runs.root), runs.nb1["run_id"], lookup_customer), minimum, maximum)
             chosen_dates = st.date_input(
-                "Lọc ngày mua", value=(minimum, maximum), min_value=minimum, max_value=maximum,
+                "Lọc ngày mua", min_value=minimum, max_value=maximum,
                 key="history_dates"
             )
             if isinstance(chosen_dates, tuple) and len(chosen_dates) == 2:
                 start, end = chosen_dates
                 history = history[history["t_dat"].dt.date.between(start, end)]
+            else:
+                st.info("Chọn đủ ngày bắt đầu và ngày kết thúc để xem lịch sử mẫu.")
+                history = history.iloc[0:0]
             history = history.merge(data["article_lookup"], on="article_id", how="left", validate="many_to_one")
             history = history.sort_values("t_dat", ascending=False)
             st.metric("Dòng lịch sử đang xem", fmt_int(len(history)))
@@ -408,39 +474,56 @@ def render_report(runs):
 
     with tab_recommend:
         st.header("Gợi ý top-12 và đánh giá")
-        st.caption("NB2 chấm trên khách có nhãn ở từng cửa sổ; cả bốn phương pháp dùng cùng cohort và quy tắc thời gian.")
-        all_metrics = metrics[
-            (metrics["cohort"] == "all") & metrics["metric"].isin(["map_at_12", "recall_at_12"])
-        ].copy()
-        all_metrics["Phương pháp"] = all_metrics["model"].map(METHODS)
-        all_metrics["Cửa sổ"] = all_metrics["window"].map({"V": "Validation", "T": "Test"})
-        all_metrics["Giá trị (%)"] = all_metrics["value"] * 100
-        metric_table = all_metrics.pivot_table(
-            index="Phương pháp", columns=["Cửa sổ", "metric"], values="Giá trị (%)"
-        ).reindex(METHODS.values())
-        metric_table.columns = [
-            f"{window} · {'MAP@12' if metric == 'map_at_12' else 'Recall@12'} (%)"
-            for window, metric in metric_table.columns
+        st.caption("MAP@12 và Recall@12 là tỷ lệ từ 0 đến 1, hiển thị 5 chữ số thập phân như trong báo cáo. "
+                   "Điểm được tính trên khách có nhãn trong từng cửa sổ.")
+        nb2_metrics = metrics.loc[
+            metrics["cohort"].eq("all") & metrics["window"].isin(REPORT_WINDOWS)
+            & metrics["model"].isin(METHODS) & metrics["metric"].isin(REPORT_METRICS),
+            ["window", "model", "metric", "n_users", "value"],
         ]
-        show_table(metric_table.round(3).reset_index())
+        try:
+            lgbm_metrics = load_lightgbm_comparison(runs, nb2_metrics)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            st.warning(f"Không thể hiển thị kết quả đối chiếu LightGBM. {exc}")
+            lgbm_metrics = None
+        if lgbm_metrics is None:
+            comparison = nb2_metrics
+        else:
+            comparison = pd.concat([nb2_metrics, lgbm_metrics], ignore_index=True)
+            st.caption("Nguồn điểm: A5 và thí nghiệm LightGBM độc lập. LightGBM được đưa vào bảng để đối chiếu.")
 
-        short = {"popularity": "Phổ biến", "recent_repeat_popularity": "Mua lại",
-                 "als": "ALS", "recent_repeat_als_popularity": "Hybrid"}
-        for column, (metric, title) in zip(st.columns(2), [("map_at_12", "MAP@12"), ("recall_at_12", "Recall@12")]):
+        method_order = [method for method in REPORT_METHODS if method in set(comparison["model"])]
+        column_order = [(window, metric) for window in REPORT_WINDOWS for metric in REPORT_METRICS]
+        metric_table = comparison.pivot(index="model", columns=["window", "metric"], values="value")
+        metric_table = metric_table.reindex(index=method_order, columns=column_order)
+        metric_table.columns = [f"{REPORT_METRICS[metric]} ({window})" for window, metric in column_order]
+        metric_table = metric_table.rename(index=REPORT_METHODS).rename_axis("Phương pháp")
+        formatted_table = metric_table.map(lambda value: f"{value:.5f}".replace(".", ",") if pd.notna(value) else "—")
+        show_table(formatted_table.reset_index())
+        export = comparison[["window", "model", "metric", "n_users", "value"]].sort_values(
+            "window", key=lambda column: column.map({"V": 0, "T": 1}), kind="stable"
+        )
+        st.download_button("Tải bảng đánh giá CSV", export.to_csv(index=False).encode("utf-8-sig"),
+                           file_name=f"danh_gia_{runs.nb2['run_id']}.csv", mime="text/csv",
+                           key="report_metrics_csv", on_click="ignore")
+
+        for column, (metric, title) in zip(st.columns(2), REPORT_METRICS.items()):
             with column:
-                chart = all_metrics[all_metrics["metric"] == metric].assign(
-                    **{"Phương pháp": lambda f: f["model"].map(short)}
-                ).pivot(index="Phương pháp", columns="Cửa sổ", values="Giá trị (%)").reindex(short.values())
+                chart = comparison[comparison["metric"].eq(metric)].pivot(index="model", columns="window", values="value")
+                chart = chart.reindex(index=method_order, columns=REPORT_WINDOWS).rename(index=REPORT_METHODS, columns=REPORT_WINDOWS)
+                chart.index.name = "Phương pháp"
                 st.subheader(title)
                 # Horizontal: x_label names the category axis, y_label the value axis.
-                st.bar_chart(chart, x_label="", y_label="%", horizontal=True, stack=False, sort=False, height=300)
-        st.caption("Phổ biến = Sản phẩm phổ biến · Mua lại = Mua lại + phổ biến · ALS = ALS · mô hình đã học "
-                   "(khách chưa có factor thì bù bằng sản phẩm phổ biến) · Hybrid = mua lại 4 tuần, rồi ALS, rồi phổ biến.")
+                st.bar_chart(chart, x_label="", y_label="Tỷ lệ", horizontal=True, stack=False, sort=False, height=300)
+        st.caption("ALS A5 dùng sản phẩm phổ biến dự phòng cho khách thiếu factor. Lai A5 ưu tiên mua lại trong 4 tuần, rồi ALS, rồi phổ biến.")
 
         st.info(
-            "Phương pháp chính đã khóa trên validation: " + METHODS[selection["selected_method"]] +
-            ". Test chỉ dùng để đánh giá lựa chọn đã khóa; kết quả test không thay đổi lựa chọn đó."
+            "Phương pháp nhóm chốt: " + METHODS[selection["selected_method"]] +
+            ". Cấu hình ALS được chọn từ các cửa sổ validation của A5; test dùng để đối chiếu và không chọn lại cấu hình."
         )
+        if selection.get("primary_method_policy") == "fixed_als_by_user":
+            st.caption("Nhóm giữ ALS làm phương pháp chính theo phạm vi đề tài. Các baseline và Hybrid vẫn được báo cáo đầy đủ; "
+                       "việc chốt ALS không có nghĩa ALS luôn có chỉ số cao nhất trong bảng.")
         candidate = selection.get("selected_candidate_id")
         signal = selection.get("interaction_signal", {})
         if candidate:
@@ -449,12 +532,11 @@ def render_report(runs):
                 f"· half-life {signal.get('half_life_days', 'không áp dụng')} ngày "
                 f"· run {runs.nb2['run_id']}."
             )
-        test_map = all_metrics[(all_metrics["window"] == "T") & (all_metrics["metric"] == "map_at_12")]
+        test_map = nb2_metrics[nb2_metrics["window"].eq("T") & nb2_metrics["metric"].eq("map_at_12")]
         test_best = test_map.sort_values("value", ascending=False).iloc[0]
         if test_best["model"] != selection["selected_method"]:
             st.caption(
-                "Kết quả quan sát trên test: " + METHODS[test_best["model"]] +
-                " có MAP@12 cao nhất. Đây là kết quả đối chiếu, không phải lựa chọn lại mô hình."
+                f"{REPORT_METHODS[test_best['model']]} có MAP@12 cao nhất trên test trong bốn phương pháp của A5."
             )
         st.subheader("Xem gợi ý cho khách demo")
         c1, c2, c3 = st.columns(3)

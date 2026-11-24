@@ -1,5 +1,7 @@
 # H&M: gợi ý từ gói Time30 do A5 xuất
 
+Giao diện hiện có 5 trang: **Phân tích giao dịch**, **Gợi ý sản phẩm**, **Tra cứu khách hàng**, **Trợ lý hỏi đáp**, **Báo cáo & kiểm chứng**. Phương án chính vẫn là ALS Time30 do A5 lựa chọn và mô hình final tương ứng; trợ lý mặc định offline. Xem [hướng dẫn giao diện](README_Demo_Streamlit.md) để dùng bộ lọc, tải số liệu và cấu hình ảnh sản phẩm.
+
 Bản này chuyển màn hình chính sang chọn/nhập khách → Tạo 12 gợi ý → xem thẻ sản phẩm.
 Nút dự đoán tính điểm mới từ factor ALS đã lưu. Không lấy lại danh sách của 20 khách demo để giả làm kết quả tính mới.
 Bạn có thể nhập bất kỳ `customer_id` trong danh mục NB1. Nếu chưa có factor ở mốc đã chọn, giao diện ghi rõ việc dùng Popularity dự phòng.

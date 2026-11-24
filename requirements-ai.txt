@@ -1,0 +1,4 @@
+-r requirements.txt
+# Chỉ cài khi muốn bật kết nối API AI trong trang Trợ lý hỏi đáp.
+google-genai>=3,<4
+anthropic>=2.6,<3
