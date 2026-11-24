@@ -13,6 +13,7 @@ def check_ui():
     from streamlit.testing.v1 import AppTest
     app = AppTest.from_file(str(ROOT / 'streamlit_app.py'), default_timeout=90)
     app.session_state['use_ai'] = False
+    app.session_state['navigation_page'] = 'Gợi ý sản phẩm'
     app.run()
     assert not app.exception, [e.message for e in app.exception]
     app.button(key='predict').click().run()

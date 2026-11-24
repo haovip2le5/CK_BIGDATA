@@ -29,6 +29,65 @@ def _d(x) -> str:
     return pd.Timestamp(x).strftime("%d/%m/%Y")
 
 
+def _text(value, default: str = "Chưa có thông tin") -> str:
+    return default if value is None or pd.isna(value) or str(value) == "" else str(value)
+
+
+def _flag(value) -> str:
+    if value is None or pd.isna(value):
+        return "Chưa có thông tin"
+    return "Có" if value == 1 else "Không"
+
+
+def prepare_customer_filters(state, identity, first: date, last: date, groups: list[str], trip_count: int) -> None:
+    """Keep widgets within the selected customer's bounds before creating them."""
+    changed = state.get("cx_filter_identity") != identity
+    current = state.get("cx_range")
+    valid_dates = (isinstance(current, (tuple, list)) and len(current) <= 2
+                   and all(isinstance(day, date) and first <= day <= last for day in current))
+    if changed or not valid_dates:
+        state["cx_range"] = (first, last)
+    selected = state.get("cx_groups", [])
+    state["cx_groups"] = [] if changed else [group for group in selected if group in groups]
+    upper = max(1, min(trip_count, 40))
+    previous = state.get("cx_trips", min(upper, 6))
+    state["cx_trips"] = min(upper, 6) if changed else max(1, min(upper, int(previous)))
+    if changed:
+        state.pop("cx_prediction", None)
+    state["cx_filter_identity"] = identity
+
+
+def filter_customer_history(history: pd.DataFrame, dates, groups: list[str]) -> pd.DataFrame:
+    """Use the same complete scope for the table and its CSV download."""
+    if not isinstance(dates, (tuple, list)) or len(dates) != 2:
+        raise ValueError("Chọn đủ ngày bắt đầu và ngày kết thúc để xem bảng giao dịch.")
+    start, end = dates
+    if start > end:
+        raise ValueError("Ngày bắt đầu phải không lớn hơn ngày kết thúc.")
+    view = history[history["t_dat"].dt.date.between(start, end)]
+    if groups:
+        view = view[view["product_group_name"].isin(groups)]
+    return view
+
+
+def _open_recommendations(customer: str) -> None:
+    # Button callbacks execute before the next script run and navigation widget.
+    st.session_state["navigation_page"] = "Gợi ý sản phẩm"
+    st.session_state["customer_mode"] = "Nhập mã khách cụ thể"
+    st.session_state["manual_customer"] = customer
+
+
+def customer_search_key(typed: str) -> str:
+    key = re.sub(r"[\s\"'`]", "", typed or "").lower()
+    if not key:
+        return ""
+    if not re.fullmatch(r"[0-9a-f]+", key):
+        raise ValueError("Mã khách chỉ gồm chữ số 0–9 và chữ a–f. Kiểm tra lại ký tự vừa nhập.")
+    if not 6 <= len(key) <= 64:
+        raise ValueError("Nhập từ 6 đến 64 ký tự của mã khách; mã đầy đủ có đúng 64 ký tự.")
+    return key
+
+
 @st.cache_data(show_spinner=False)
 def _articles(path: str) -> pd.DataFrame:
     cols = ["article_id", "prod_name", "product_type_name", "product_group_name", "colour_group_name",
@@ -72,23 +131,24 @@ def _search(runs: ProjectRuns, demo_customers: list[str]) -> str | None:
         with right:
             sample = st.selectbox("Hoặc chọn nhanh khách mẫu", ["—"] + demo_customers, key="cx_sample",
                                   format_func=lambda u: u if u == "—" else f"Khách {demo_customers.index(u) + 1:02d} · {u[:16]}…")
-    raw = re.sub(r"[\s\"'`]", "", typed or "")
-    if not raw:
+    try:
+        key = customer_search_key(typed)
+    except ValueError as error:
+        st.warning(str(error))
+        return None
+    if not key:
         return None if sample == "—" else sample
-    if not re.fullmatch(r"[0-9a-fA-F]+", raw):
-        st.warning("Mã khách chỉ gồm chữ số 0–9 và chữ a–f. Kiểm tra lại ký tự vừa nhập.")
-        return None
-    key = raw.lower()
-    if len(key) < 6:
-        st.warning("Nhập ít nhất 6 ký tự đầu của mã khách.")
-        return None
     with st.spinner("Đang tìm khách…"):
-        ids = _resolve(str(runs.nb1_artifact("user_map")), key[:64])
+        ids = _resolve(str(runs.nb1_artifact("user_map")), key)
     if not ids:
         st.error(f"Không có khách nào có mã bắt đầu bằng **{key}**.")
         return None
     if len(ids) > 1:
         more = " (hiện 20 mã đầu)" if len(ids) == 20 else ""
+        pick_scope = (str(runs.root), runs.nb1["run_id"], key)
+        if st.session_state.get("cx_pick_scope") != pick_scope:
+            st.session_state.pop("cx_pick", None)
+            st.session_state["cx_pick_scope"] = pick_scope
         return st.radio(f"Có {len(ids)} khách khớp{more}, chọn một:", ids, key="cx_pick")
     return ids[0]
 
@@ -98,22 +158,22 @@ def _profile_block(profile: dict | None, customer_id: str) -> None:
         st.info("Khách không có dòng thông tin trong customers.parquet.")
         return
     age = profile.get("age")
-    club = profile.get("club_member_status")
-    news = profile.get("fashion_news_frequency")
-    flag = lambda v: "Có" if v == 1 or v == 1.0 else "Không"
+    club = _text(profile.get("club_member_status"))
+    news = _text(profile.get("fashion_news_frequency"))
     kpis([
         ("Tuổi", "—" if age is None or pd.isna(age) else str(int(age)), None),
-        ("Câu lạc bộ thành viên", CLUB.get(club, club or "Chưa có thông tin"), club),
-        ("Nhận tin thời trang", NEWS.get(news, news or "Chưa có thông tin"), news),
-        ("Đăng ký nhận tin (FN)", flag(profile.get("FN")), "Active: " + flag(profile.get("Active"))),
+        ("Câu lạc bộ thành viên", CLUB.get(club, club), club),
+        ("Nhận tin thời trang", NEWS.get(news, news), news),
+        ("Đăng ký nhận tin (FN)", _flag(profile.get("FN")), "Active: " + _flag(profile.get("Active"))),
     ])
-    postal = profile.get("postal_code") or ""
-    st.caption(f"Mã khách đầy đủ: `{customer_id}` · Mã bưu chính (đã mã hoá trong bộ dữ liệu): `{postal[:20]}…`")
+    st.caption(f"Mã khách đầy đủ: `{customer_id}`")
+    with st.expander("Thông tin bổ sung trong danh mục"):
+        st.caption("Mã bưu chính được giữ nguyên dạng đã ẩn danh của nguồn: " + _text(profile.get("postal_code")))
 
 
 def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: list[str], image_source: str | None) -> None:
     hero("Tra cứu khách hàng · Kho giao dịch NB1",
-         "Khách này đã mua gì, khi nào, bao nhiêu?",
+         "Tra cứu khách hàng",
          "Nhập mã khách để xem hồ sơ, thói quen mua sắm theo thời gian, những món đã mua kèm ảnh và từng ngày "
          "mua hàng. Toàn bộ số liệu đọc trực tiếp từ 31,8 triệu dòng giao dịch đã kiểm tra chất lượng.",
          [("Dữ liệu", "20/09/2018 → 22/09/2020"), ("Tìm theo", "mã đầy đủ hoặc 6 ký tự đầu")])
@@ -131,6 +191,8 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
 
     section("02", "Hồ sơ khách hàng", f"khách {customer[:12]}…")
     _profile_block(profile, customer)
+    st.button("Mở gợi ý cho khách này →", key="cx_open_recommendations",
+              on_click=_open_recommendations, args=(customer,), width="stretch")
     if h.empty:
         st.warning("Khách có trong danh mục nhưng chưa có giao dịch nào trong kho (20/09/2018 – 22/09/2020).")
         return
@@ -141,26 +203,30 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
     avg_rows = overview["accepted_rows"] / overview["transaction_customers"]
     days = h["t_dat"].drop_duplicates().sort_values()
     first, last = days.iloc[0], days.iloc[-1]
+    available_groups = sorted(h["product_group_name"].dropna().unique())
+    prepare_customer_filters(st.session_state, (str(runs.root), runs.nb1["run_id"], customer),
+                             first.date(), last.date(), available_groups, len(days))
     gap = days.diff().dt.days.dropna()
     channels = h["sales_channel_id"].value_counts()
     repeat_items = int((h["article_id"].value_counts() > 1).sum())
     section("03", "Tổng quan mua sắm")
     kpis([
         ("Tổng lượt mua", _num(len(h)), f"trung bình mọi khách: {_num(avg_rows, 1)}"),
-        ("Số lần đi mua (ngày)", _num(len(days)), f"{_num(len(h) / len(days), 1)} món mỗi lần"),
+        ("Ngày có mua hàng", _num(len(days)), f"{_num(len(h) / len(days), 1)} lượt mua/ngày có mua"),
         ("Sản phẩm khác nhau", _num(h["article_id"].nunique()), f"{repeat_items} món mua lặp lại"),
-        ("Tổng chi tiêu", _num(h["price"].sum(), 4),
+        ("Tổng giá trị (thang gốc)", _num(h["price"].sum(), 4),
          f"trung bình {_num(h['price'].mean(), 4)}/món · cao nhất {_num(h['price'].max(), 4)}"),
     ], accent_first=True)
     kpis([
         ("Lần mua đầu tiên", _d(first), None),
         ("Lần mua gần nhất", _d(last), f"cách 22/09/2020 {(pd.Timestamp(DATA_END) - last).days} ngày"),
-        ("Khoảng cách giữa 2 lần mua", f"{_num(gap.mean(), 0)} ngày" if len(gap) else "—",
-         f"trung vị {_num(gap.median(), 0)} ngày" if len(gap) else "mới mua 1 lần"),
+        ("Khoảng cách giữa các ngày mua", f"{_num(gap.mean(), 0)} ngày" if len(gap) else "—",
+         f"trung vị {_num(gap.median(), 0)} ngày" if len(gap) else "chỉ có 1 ngày mua"),
         ("Kênh mua chính", f"Kênh {int(channels.index[0])}",
          " · ".join(f"kênh {int(k)}: {v / len(h):.0%}" for k, v in channels.items())),
     ])
-    st.caption("Giá trong bộ H&M đã được chuẩn hoá (không phải tiền thật), nên chỉ dùng để so sánh tương đối. "
+    st.caption("Price giữ nguyên thang giá của nguồn, chưa xác định đơn vị tiền; không quy đổi ra VND/USD. "
+               "Một dòng là một lượt mua; dữ liệu không có mã đơn hàng hoặc giờ mua. "
                "Kênh 1 và kênh 2 là mã kênh bán của bộ dữ liệu.")
 
     # ------------------------------------------------------------- when
@@ -173,17 +239,17 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
     st.bar_chart(monthly, height=240, y_label="Lượt mua", x_label="")
     c1, c2 = st.columns(2)
     with c1:
-        st.markdown("**Theo thứ trong tuần** (số lần đi mua)")
+        st.markdown("**Theo thứ trong tuần** (số ngày có mua hàng)")
         trips = h.drop_duplicates("t_dat")
         wd = trips["t_dat"].dt.dayofweek.value_counts().reindex(range(7), fill_value=0)
         wd.index = WEEKDAYS
-        st.bar_chart(wd.rename("Số lần mua"), horizontal=True, sort=False, height=260, x_label="", y_label="Số lần")
+        st.bar_chart(wd.rename("Ngày có mua"), horizontal=True, sort=False, height=260, x_label="", y_label="Ngày có mua")
     with c2:
         st.markdown("**Theo năm và quý**")
         q = h.assign(Quý=h["t_dat"].dt.to_period("Q").astype(str).str.replace("Q", " · Quý ")).groupby("Quý").agg(
-            **{"Lượt mua": ("article_id", "size"), "Chi tiêu": ("price", "sum")})
-        q["Chi tiêu"] = q["Chi tiêu"].round(4)
-        st.dataframe(q, width="stretch", column_config={"Chi tiêu": st.column_config.NumberColumn(format="%.4f")})
+            **{"Lượt mua": ("article_id", "size"), "Giá trị (thang gốc)": ("price", "sum")})
+        q["Giá trị (thang gốc)"] = q["Giá trị (thang gốc)"].round(4)
+        st.dataframe(q, width="stretch", column_config={"Giá trị (thang gốc)": st.column_config.NumberColumn(format="%.4f")})
 
     # ------------------------------------------------------------- what
     section("05", "Khách mua những gì")
@@ -203,11 +269,11 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
                    for r in fav.itertuples()], image_source)
 
     # ------------------------------------------------------------- diary
-    section("06", "Nhật ký từng lần mua", "mới nhất trước")
+    section("06", "Nhật ký theo ngày mua", "mới nhất trước")
     trips = (h.groupby("t_dat").agg(n=("article_id", "size"), spend=("price", "sum"),
                                     ch=("sales_channel_id", lambda s: ", ".join(f"kênh {int(c)}" for c in sorted(s.unique()))))
                .sort_index(ascending=False))
-    show = st.slider("Số lần mua hiển thị", 1, max(1, min(len(trips), 40)), min(len(trips), 6), key="cx_trips") \
+    show = st.slider("Số ngày mua hiển thị", 1, max(1, min(len(trips), 40)), key="cx_trips") \
         if len(trips) > 1 else 1
     for day, t in trips.head(show).iterrows():
         items = (h[h["t_dat"] == day].groupby("article_id", sort=False)
@@ -215,7 +281,7 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
                         product_group_name=("product_group_name", "first"),
                         colour_group_name=("colour_group_name", "first")).reset_index())
         weekday = WEEKDAYS[day.dayofweek]
-        with st.expander(f"{weekday}, {_d(day)} · {t.n} món · chi {_num(t.spend, 4)} · {t.ch}",
+        with st.expander(f"{weekday}, {_d(day)} · {t.n} lượt mua · giá trị {_num(t.spend, 4)} · {t.ch}",
                          expanded=day == trips.index[0]):
             product_strip([{"article_id": r.article_id, "name": r.prod_name or "Sản phẩm",
                             "group": r.product_group_name or "", "tag": f"×{r.n}" if r.n > 1 else None,
@@ -226,37 +292,41 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
     section("07", "Toàn bộ giao dịch", f"{_num(len(h))} dòng")
     f1, f2 = st.columns(2)
     with f1:
-        rng = st.date_input("Khoảng ngày", (first.date(), last.date()), min_value=first.date(),
+        rng = st.date_input("Khoảng ngày", min_value=first.date(),
                             max_value=last.date(), key="cx_range", format="DD/MM/YYYY")
     with f2:
-        groups = sorted(h["product_group_name"].dropna().unique())
-        pick = st.multiselect("Nhóm sản phẩm", groups, key="cx_groups", placeholder="Tất cả nhóm")
-    view = h
-    if isinstance(rng, (list, tuple)) and len(rng) == 2:
-        view = view[(view["t_dat"].dt.date >= rng[0]) & (view["t_dat"].dt.date <= rng[1])]
-    if pick:
-        view = view[view["product_group_name"].isin(pick)]
+        pick = st.multiselect("Nhóm sản phẩm", available_groups, key="cx_groups", placeholder="Tất cả nhóm")
+    filter_complete = True
+    try:
+        view = filter_customer_history(h, rng, pick)
+    except ValueError as error:
+        filter_complete = False
+        st.info(str(error))
+        view = h.iloc[0:0]
     table = view.assign(Ngày=view["t_dat"].dt.strftime("%d/%m/%Y"), Thứ=view["t_dat"].dt.dayofweek.map(dict(enumerate(WEEKDAYS))))[
         ["Ngày", "Thứ", "article_id", "prod_name", "product_type_name", "product_group_name", "colour_group_name",
          "index_group_name", "sales_channel_id", "price"]].rename(columns={
         "article_id": "Mã sản phẩm", "prod_name": "Tên", "product_type_name": "Loại", "product_group_name": "Nhóm",
-        "colour_group_name": "Màu", "index_group_name": "Dòng hàng", "sales_channel_id": "Kênh", "price": "Giá"})
-    st.caption(f"{_num(len(view))} dòng khớp bộ lọc · tổng chi {_num(view['price'].sum(), 4)}")
+        "colour_group_name": "Màu", "index_group_name": "Dòng hàng", "sales_channel_id": "Kênh", "price": "Giá (thang gốc)"})
+    st.caption(f"{_num(len(view))} dòng khớp bộ lọc · tổng giá trị {_num(view['price'].sum(), 4)} (thang gốc)")
     st.dataframe(table, hide_index=True, width="stretch", height=360,
-                 column_config={"Giá": st.column_config.NumberColumn(format="%.4f")})
+                 column_config={"Giá (thang gốc)": st.column_config.NumberColumn(format="%.4f")})
     st.download_button("Tải giao dịch của khách (CSV)", table.to_csv(index=False).encode("utf-8-sig"),
-                       file_name=f"giao_dich_{customer[:12]}.csv", mime="text/csv", key="cx_csv")
+                       file_name=f"giao_dich_{customer[:12]}.csv", mime="text/csv", key="cx_csv",
+                       disabled=not filter_complete, on_click="ignore")
 
     # ------------------------------------------------------------- next purchase
     section("08", "Lần mua tiếp theo, khách có thể thích gì?")
     windows = ["F", "T", "V"] if runs.serving else ["T", "V"]
-    label = "tuần 23–29/09/2020 (mô hình học đến 22/09/2020)" if runs.serving else "tuần test 16–22/09/2020"
-    key = ("cx_pred", customer, windows[0], model_context(runs, windows[0])["run_id"])
+    context = model_context(runs, windows[0])
+    label = f"{_d(context['cutoff'])}–{_d(context['target_end'])} (học đến {_d(context['history_end'])})"
+    key = ("cx_pred", str(runs.root), customer, windows[0], context["run_id"])
     if st.button(f"▶ Dự đoán 12 sản phẩm bằng ALS cho {label}", key="cx_predict", type="primary"):
         with st.spinner("Đang tính điểm ALS…"):
             try:
                 st.session_state["cx_prediction"] = (key, predict_customer(runs, lookup, customer, windows[0], "als", False))
             except (OSError, ValueError, KeyError) as exc:
+                st.session_state.pop("cx_prediction", None)
                 st.error(str(exc))
     saved = st.session_state.get("cx_prediction")
     if saved and saved[0] == key:

@@ -20,7 +20,7 @@ TINTS = [("#F6E3E5", "#A3192F"), ("#E3EDF7", "#1467B3"), ("#F5ECDA", "#8A5600"),
 
 CSS = """
 <style>
-.block-container {max-width: 1240px; padding-top: 2.2rem; padding-bottom: 4rem;}
+.block-container {max-width: 1380px; padding-top: 1.6rem; padding-bottom: 3rem; padding-left:2rem; padding-right:2rem;}
 [data-testid="stHeader"] {background: transparent;}
 h1, h2, h3 {letter-spacing: -0.025em;}
 [data-testid="stCaptionContainer"] {color: #6F665C;}
@@ -36,6 +36,8 @@ h1, h2, h3 {letter-spacing: -0.025em;}
 .hm-brand .sub {font-size:12px; color:#A79D90; margin-top:2px;}
 .hm-side-label {font-size:11px; font-weight:700; letter-spacing:.14em; color:#8C8276; text-transform:uppercase;
   margin: 18px 0 6px;}
+.hm-ready {display:flex; gap:8px; align-items:center; color:#BDE6CD; font-size:13px; margin:6px 0 10px;}
+.hm-ready span {width:8px; height:8px; background:#49BB7B; border-radius:50%; flex-shrink:0;}
 
 /* navigation radio -> menu (Streamlit 1.66 DOM: radiogroup > div > label[data-testid=stRadioOption]) */
 .st-key-nav [data-testid="stWidgetLabel"] {display:none;}
@@ -55,13 +57,13 @@ h1, h2, h3 {letter-spacing: -0.025em;}
 [data-testid="stSidebar"] [data-testid="stExpander"] summary span {color:#EDE8DF;}
 
 /* ---------- hero */
-.hm-hero {position:relative; overflow:hidden; border-radius:22px; padding:34px 38px 30px; margin-bottom:26px;
+.hm-hero {position:relative; overflow:hidden; border-radius:20px; padding:25px 28px 23px; margin-bottom:22px;
   background: radial-gradient(1200px 380px at 100% 0%, rgba(200,40,63,.55), transparent 60%),
               linear-gradient(135deg, #1B1714 0%, #2A211B 100%);
   color:#F5F0E8; box-shadow: 0 18px 40px rgba(27,23,20,.18);}
 .hm-hero .eyebrow {font-size:12px; font-weight:700; letter-spacing:.18em; color:#F0A3AE; text-transform:uppercase;}
-.hm-hero h1 {color:#fff; font-size:38px; line-height:1.12; margin:10px 0 10px; padding:0; font-weight:800;}
-.hm-hero p {color:#D6CEC3; font-size:16.5px; line-height:1.6; max-width:760px; margin:0;}
+.hm-hero h1 {color:#fff; font-size:32px; line-height:1.15; margin:9px 0; padding:0; font-weight:800;}
+.hm-hero p {color:#D6CEC3; font-size:15px; line-height:1.55; max-width:900px; margin:0;}
 .hm-hero .chips {display:flex; flex-wrap:wrap; gap:8px; margin-top:20px;}
 .hm-hero .chip {font-size:12.5px; padding:6px 12px; border-radius:999px; background: rgba(255,255,255,.08);
   border:1px solid rgba(255,255,255,.14); color:#EDE6DB;}
@@ -98,13 +100,13 @@ h1, h2, h3 {letter-spacing: -0.025em;}
 [data-testid="stAlert"] {border-radius:14px;}
 
 /* ---------- product cards */
-.hm-grid {display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:16px; margin:6px 0 12px;}
+.hm-grid {display:grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap:14px; margin:6px 0 12px;}
 .hm-card {background:#fff; border:1px solid #E9E4DB; border-radius:18px; overflow:hidden;
   transition: transform .18s ease, box-shadow .18s ease;}
 .hm-card:hover {transform: translateY(-3px); box-shadow: 0 14px 30px rgba(27,23,20,.10);}
-.hm-card .media {position:relative; height:260px; display:grid; place-items:center; overflow:hidden;}
+.hm-card .media {position:relative; height:205px; display:grid; place-items:center; overflow:hidden;}
 .hm-card .media img {width:100%; height:100% !important; max-height:100%; object-fit:contain; background:#fff;}
-.hm-card .media.photo {height:260px; background:#fff !important;}
+.hm-card .media.photo {height:205px; background:#fff !important;}
 .hm-card .mono {font-size:44px; font-weight:800; letter-spacing:-.04em; opacity:.85;}
 .hm-card .group {position:absolute; bottom:10px; left:12px; font-size:11px; font-weight:600; letter-spacing:.06em;
   text-transform:uppercase; opacity:.75;}
@@ -124,10 +126,10 @@ h1, h2, h3 {letter-spacing: -0.025em;}
 .hm-card .score {font-size:11.5px; color:#8C8276; margin-top:5px;}
 
 /* ---------- compact product strip */
-.hm-strip {display:grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap:12px; margin:6px 0 14px;}
+.hm-strip {display:grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap:10px; margin:6px 0 14px;}
 .hm-mini {background:#fff; border:1px solid #E9E4DB; border-radius:14px; overflow:hidden;}
-.hm-mini .ph {position:relative; height:168px; background:#fff; display:grid; place-items:center; overflow:hidden;}
-.hm-mini .ph img {width:100%; height:168px !important; max-height:168px; object-fit:contain;}
+.hm-mini .ph {position:relative; height:135px; background:#fff; display:grid; place-items:center; overflow:hidden;}
+.hm-mini .ph img {width:100%; height:135px !important; max-height:135px; object-fit:contain;}
 .hm-mini .ph .mono {font-size:28px; font-weight:800; opacity:.8;}
 .hm-mini .noimg, .hm-card .noimg {position:absolute; left:0; right:0; bottom:8px; text-align:center; font-size:10.5px;
   font-weight:500; color:#7A7166; padding:0 8px;}
@@ -146,6 +148,21 @@ h1, h2, h3 {letter-spacing: -0.025em;}
   justify-content:flex-start; padding: 8px 16px;}
 .st-key-suggestions button:hover {border-color:#A3192F; color:#A3192F;}
 [data-testid="stChatInput"] {border-radius:16px;}
+@media (max-width:1100px) {
+  .block-container {padding-left:1.35rem; padding-right:1.35rem;}
+  .hm-hero {padding:22px;}
+  .hm-hero h1 {font-size:28px;}
+}
+@media (max-width:640px) {
+  .block-container {padding:1rem .8rem 2.5rem;}
+  .hm-hero h1 {font-size:25px;}
+  .hm-hero .chips {gap:6px; margin-top:14px;}
+  .hm-kpis {grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;}
+  .hm-grid {grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;}
+  .hm-card .media, .hm-card .media.photo {height:165px;}
+  .hm-card .body {padding:10px;}
+  .hm-card .name {font-size:14px;}
+}
 </style>
 """
 

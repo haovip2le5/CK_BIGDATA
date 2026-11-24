@@ -45,7 +45,7 @@ def _provider() -> tuple[tuple[str, object, str] | None, str]:
     Gemini keys start with 'AIza', Anthropic keys with 'sk-ant'. Returns (provider, note);
     provider is None for offline mode and note says why.
     """
-    if not st.session_state.get("use_ai", True):
+    if not st.session_state.get("use_ai", False):
         return None, "đã tắt AI"
     key = _clean_key(st.session_state.get("ai_key") or "")
     is_claude_key = key.startswith("sk-ant")
@@ -197,12 +197,14 @@ def render_chat(runs: ProjectRuns, lookup: pd.DataFrame) -> None:
     messages = st.session_state.setdefault("chat_messages", [])
 
     with st.sidebar:
-        side_label("Trợ lý AI")
-        st.toggle("Dùng AI khi có API key", value=True, key="use_ai")
-        st.text_input("API key Gemini hoặc Claude (sk-ant…)", type="password", key="ai_key",
-                      help="Chỉ giữ trong phiên làm việc này. Có thể đặt sẵn biến môi trường GEMINI_API_KEY "
-                           "(lấy miễn phí ở aistudio.google.com) hoặc ANTHROPIC_API_KEY.")
-        st.text_input("Mô hình Gemini (để trống = tự chọn)", key="gemini_model", placeholder="ví dụ gemini-2.5-flash")
+        side_label("Chế độ hỏi đáp")
+        st.toggle("Dùng AI khi có API key", value=False, key="use_ai")
+        with st.expander("Kết nối AI (tùy chọn)", expanded=False):
+            st.text_input("API key Gemini hoặc Claude (sk-ant…)", type="password", key="ai_key",
+                          help="Chỉ giữ trong phiên làm việc này. Có thể đặt biến môi trường GEMINI_API_KEY "
+                               "hoặc ANTHROPIC_API_KEY. Bật AI để dùng kết nối này.")
+            st.text_input("Mô hình Gemini (để trống = tự chọn)", key="gemini_model", placeholder="Tên mô hình khả dụng với tài khoản")
+            st.caption("Khi bật AI, câu hỏi và kết quả truy vấn rút gọn được gửi đến nhà cung cấp đã chọn.")
         if st.button("Xoá cuộc trò chuyện"):
             for k in ("chat_messages", "claude_history", "gemini_history", "chat_predictions"):
                 st.session_state.pop(k, None)
@@ -210,35 +212,37 @@ def render_chat(runs: ProjectRuns, lookup: pd.DataFrame) -> None:
 
     provider, note = _provider()
     if provider is not None:
-        engine_chip = ("AI", f"Gemini · {provider[2][0]}" if provider[0] == "gemini" else f"Claude · {provider[2]}")
+        engine_chip = ("Chế độ", f"Gemini · {provider[2][0]}" if provider[0] == "gemini" else f"Claude · {provider[2]}")
     else:
-        engine_chip = ("AI", "Offline")
+        engine_chip = ("Chế độ", "Offline · theo quy tắc")
     hero("Trợ lý hỏi đáp · Kho giao dịch H&M",
          "Hỏi dữ liệu bằng câu tự nhiên",
-         "Đặt câu hỏi bằng tiếng Việt về giao dịch, khách hàng hay sản phẩm. AI chuyển câu hỏi thành truy vấn "
-         "trên kho Parquet thật; mọi con số đều lấy từ dữ liệu, không do AI tự nghĩ ra.",
+         "Tra cứu giao dịch, khách hàng và sản phẩm bằng tiếng Việt. Chế độ offline nhận diện các mẫu câu đã hỗ trợ "
+         "và đọc dữ liệu từ kho NB1; kết nối AI là tùy chọn để hiểu cách diễn đạt linh hoạt hơn.",
          [engine_chip, ("Dữ liệu", "20/09/2018 → 22/09/2020"), ("Dự đoán", "chạy khi bấm nút")])
     if provider is not None:
         backups = provider[2][1:] if provider[0] == "gemini" else []
-        st.success("AI đã sẵn sàng." + (f" Mô hình dự phòng khi quá tải: {', '.join(backups)}." if backups else ""))
+        st.success("Đã cấu hình kết nối AI." + (f" Mô hình dự phòng: {', '.join(backups)}." if backups else ""))
+        st.caption("Đối chiếu phần diễn giải với bảng dữ liệu và phạm vi truy vấn đi kèm.")
     else:
         st.info(f"Chế độ offline ({note}): hiểu các kiểu câu hỏi tiếng Việt thường gặp. "
-                "Nhập API key Gemini ở thanh bên trái để hỏi tự do hơn.")
+                "Không cần API key; chọn câu hỏi mẫu hoặc dùng ngày DD/MM/YYYY, kênh 1 hoặc 2.")
 
     pending = None
-    if not messages:
-        section("?", "Gợi ý câu hỏi", "bấm để hỏi ngay")
-        with st.container(key="suggestions"):
-            cols = st.columns(2)
-            for i, suggestion in enumerate(SUGGESTIONS):
-                if cols[i % 2].button(suggestion, key=f"suggest_{i}", width="stretch"):
-                    pending = suggestion
+    section("?", "Gợi ý câu hỏi", "bấm để hỏi ngay")
+    with st.container(key="suggestions"):
+        cols = st.columns(2)
+        for i, suggestion in enumerate(SUGGESTIONS):
+            if cols[i % 2].button(suggestion, key=f"suggest_{i}", width="stretch"):
+                pending = suggestion
 
     for i, message in enumerate(messages):
         with st.chat_message(message["role"]):
             st.markdown(message["text"])
             for j, result in enumerate(message.get("results", [])):
                 _render_result(result, i, j, runs, lookup)
+            if message.get("results"):
+                st.caption("Nguồn: kho giao dịch NB1 · xem khoảng ngày trong kết quả truy vấn.")
             if message.get("engine"):
                 st.caption("Trả lời bởi " + message["engine"])
 

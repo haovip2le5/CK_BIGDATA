@@ -162,6 +162,46 @@ def load_nb1b(runs: ProjectRuns) -> dict | None:
     }
 
 
+LIGHTGBM_COMPARISON_METHODS = ("lgbm_standalone_sources", "lgbm_standalone_full")
+
+
+def load_lightgbm_comparison(runs: ProjectRuns, nb2_metrics: pd.DataFrame) -> pd.DataFrame | None:
+    """Read optional offline comparison scores for the currently displayed NB2 run."""
+    root = runs.root / "hm_lgbm_standalone"
+    if not (root / "LATEST.json").is_file():
+        return None
+    run_path, manifest = _load_run(root)
+    if (manifest.get("schema_version") != "hm_lgbm_standalone_v1"
+            or manifest.get("uses_als") is not False
+            or manifest.get("nb1_run_id") != runs.nb1["run_id"]
+            or manifest.get("optional_nb2_compare_run_id") != runs.nb2["run_id"]
+            or manifest.get("k") != runs.nb2["protocol"]["k"]
+            or any(manifest.get(key) != runs.nb1.get(key) for key in ("data_version", "mapping_version"))):
+        raise ValueError("Gói LightGBM không khớp với dữ liệu và lần đánh giá A5 đang chọn.")
+
+    csv_path = safe_path(run_path, manifest["artifacts"]["final_method_comparison.csv"]["path"])
+    comparison = pd.read_csv(csv_path)
+    metric_names = ["map_at_12", "recall_at_12"]
+    if not {"window", "method", "n_users", *metric_names}.issubset(comparison.columns):
+        raise ValueError("Bảng đối chiếu LightGBM thiếu cột đánh giá.")
+    scores = comparison.loc[
+        comparison["window"].isin(["V", "T"]) & comparison["method"].isin(LIGHTGBM_COMPARISON_METHODS),
+        ["window", "method", "n_users", *metric_names],
+    ].copy()
+    expected_users = nb2_metrics.loc[nb2_metrics["model"].eq("als") & nb2_metrics["metric"].eq("map_at_12")]
+    cohort_sizes = expected_users.set_index("window")["n_users"]
+    if (len(scores) != 4 or scores.duplicated(["window", "method"]).any()
+            or not scores["n_users"].eq(scores["window"].map(cohort_sizes)).all()):
+        raise ValueError("Bảng LightGBM thiếu kết quả hoặc số khách V/T không khớp A5.")
+    for metric in metric_names:
+        scores[metric] = pd.to_numeric(scores[metric], errors="coerce")
+        if not scores[metric].between(0, 1).all():
+            raise ValueError("MAP@12 và Recall@12 của LightGBM phải là tỷ lệ từ 0 đến 1.")
+    return scores.rename(columns={"method": "model"}).melt(
+        id_vars=["window", "model", "n_users"], value_vars=metric_names, var_name="metric", value_name="value"
+    )
+
+
 def load_tables(runs: ProjectRuns) -> dict:
     """Load only small summaries and the exported demo subset."""
     nb1 = runs.nb1_run
