@@ -33,8 +33,8 @@ MAX_ROWS_TO_MODEL = 30
 CLAUDE_MODEL = "claude-opus-5-5"
 GROUP_BY = ("none", "day", "week", "month", "channel", "product_group")
 WINDOWS = {"F": "tuần 23–29/09/2020 (sau dữ liệu)", "T": "tuần test 16–22/09/2020", "V": "tuần validation 09–15/09/2020"}
-METHODS = {"als": "ALS · mô hình đã học", "recent_repeat_als_popularity": "Hybrid · mua lại + ALS",
-           "recent_repeat_popularity": "Mua lại + phổ biến", "popularity": "Sản phẩm phổ biến"}
+METHODS = {"recent_repeat_als_popularity": "Lai phân tầng A5", "als": "ALS A5",
+           "recent_repeat_popularity": "Mua lại + phổ biến", "popularity": "Phổ biến"}
 
 
 def fmt_int(value) -> str:
@@ -319,11 +319,11 @@ class DataTools:
                 f"Tuần bán nhiều nhất bắt đầu {best['Tuần bắt đầu']} với {fmt_int(best['Lượt mua'])} lượt.")
         return ToolResult(f"Sản phẩm {article_id}", text, weekly, {"x": "Tuần bắt đầu", "y": "Lượt mua"})
 
-    def propose_prediction(self, customer_id: str, window: str = "F", method: str = "als") -> ToolResult:
+    def propose_prediction(self, customer_id: str, window: str = "F", method: str = "recent_repeat_als_popularity") -> ToolResult:
         window = window if window in WINDOWS else "F"
         if window == "F" and self.runs.serving is None:
             window = "T"
-        method = method if method in METHODS else "als"
+        method = method if method in METHODS else "recent_repeat_als_popularity"
         resolved = self.resolve_customer(customer_id)
         if isinstance(resolved, list):
             frame = pd.DataFrame({"Mã khách khớp": resolved})
@@ -386,7 +386,8 @@ TOOLS = [
     {"name": "propose_prediction",
      "description": ("Chuẩn bị dự đoán 12 sản phẩm cho một khách. KHÔNG chạy mô hình: chỉ tạo nút trên giao diện, "
                      "mô hình chạy khi người dùng bấm. window: F = 23–29/09/2020 (mô hình cuối), T = tuần test, "
-                     "V = tuần validation. method mặc định là als (ALS Time30 từ cấu hình A5 đã khóa)."),
+                     "V = tuần validation. method mặc định là recent_repeat_als_popularity (Lai phân tầng A5: "
+                     "Mua lại 4 tuần → ALS Time30 → Phổ biến 1 tuần — gợi ý chính cho Top-12)."),
      "input_schema": {"type": "object", "properties": {
          "customer_id": {"type": "string"}, "window": {"type": "string", "enum": list(WINDOWS)},
          "method": {"type": "string", "enum": list(METHODS)}},
@@ -407,7 +408,7 @@ Quy tắc:
   Không kết luận tăng/giảm từ hai khoảng dài ngắn khác nhau.
 - Tự tính phần trăm thì ghi rõ công thức và hai con số dùng để tính.
 - sales_channel_id chỉ có 1 và 2; bộ dữ liệu không công bố kênh nào là online, nên chỉ gọi "kênh 1", "kênh 2".
-- Khi người dùng muốn dự đoán/gợi ý sản phẩm cho khách, gọi propose_prediction, mặc định method="als". Chỉ chọn hybrid hoặc baseline khi người dùng yêu cầu. Công cụ này không chạy mô hình; hãy nói người dùng bấm nút bên dưới để chạy.
+- Khi người dùng muốn dự đoán/gợi ý sản phẩm cho khách, gọi propose_prediction, mặc định method="recent_repeat_als_popularity" (Lai phân tầng A5 — gợi ý chính cho Top-12). Chỉ chọn als đơn lẻ hoặc baseline khác khi người dùng yêu cầu rõ. Công cụ này không chạy mô hình; hãy nói người dùng bấm nút bên dưới để chạy.
 - Bảng kết quả của công cụ đã hiển thị cho người dùng; chỉ nêu ý chính và con số quan trọng, đừng chép lại cả bảng."""
 
 
@@ -503,10 +504,11 @@ def plan_offline(question: str, groups: list[str]) -> tuple[str, dict] | None:
         if not customer:
             return "need_customer", {}
         window = "T" if "test" in q else "V" if "validation" in q else "F"
-        method = ("recent_repeat_als_popularity" if re.search(r"hybrid|ket hop|mo hinh lai", q)
+        method = ("recent_repeat_als_popularity" if re.search(r"hybrid|ket hop|mo hinh lai|lai phan tang|\blai\b", q)
                   else "recent_repeat_popularity" if "mua lai" in q and "als" not in q
                   else "popularity" if "pho bien" in q and "als" not in q
-                  else "als")
+                  else "als" if re.search(r"\bals\b", q)
+                  else "recent_repeat_als_popularity")
         return "propose_prediction", {"customer_id": customer, "window": window, "method": method}
     if customer:
         return "customer_lookup", {"customer_id": customer, **dates}
@@ -627,7 +629,7 @@ def answer_claude(client, tools: DataTools, history: list, question: str, max_st
 
 # ---------------------------------------------------------------- Gemini mode
 GEMINI_ENV_KEYS = ("GEMINI_API_KEY", "GOOGLE_API_KEY")
-_GEMINI_SKIP = ("lite", "image", "tts", "audio", "live", "embedding", "preview", "exp", "learnlm", "robotics", "nano")
+_GEMINI_SKIP = ("image", "tts", "audio", "live", "embedding", "preview", "exp", "learnlm", "robotics", "nano")
 
 
 def gemini_client(api_key: str | None = None):
@@ -651,13 +653,11 @@ def gemini_client(api_key: str | None = None):
 GEMINI_RETRY_NEXT_MODEL = {400, 404, 429, 500, 502, 503, 504}
 
 
-def pick_gemini_models(client, preferred: str | None = None, limit: int = 4) -> list[str]:
-    """Usable models, best first: newest stable Flash, then older Flash/Pro as fallbacks.
+def pick_gemini_models(client, preferred: str | None = None, limit: int = 6) -> list[str]:
+    """Usable models, best first: newest stable Flash, then Flash-Lite/Pro as high-availability fallbacks.
 
     Model names change between Gemini releases, so they are discovered from the key, not hard-coded.
     """
-    if preferred:
-        return [preferred]
     names = []
     for model in client.models.list():
         name = (model.name or "").removeprefix("models/")
@@ -667,11 +667,21 @@ def pick_gemini_models(client, preferred: str | None = None, limit: int = 4) -> 
 
     def rank(name: str):
         version = re.search(r"gemini-(\d+(?:\.\d+)?)", name)
-        return ("flash" in name, float(version.group(1)) if version else 0.0, "pro" not in name, -len(name))
+        ver = float(version.group(1)) if version else 0.0
+        return (
+            "flash" in name and "lite" not in name,
+            "flash" in name and "lite" in name,
+            ver,
+            "pro" not in name,
+            -len(name),
+        )
 
-    if not names:
+    ranked = sorted(names, key=rank, reverse=True)
+    if preferred:
+        return [preferred] + [m for m in ranked if m != preferred][: max(0, limit - 1)]
+    if not ranked:
         raise ValueError("Key Gemini này không dùng được mô hình gemini nào hỗ trợ generateContent.")
-    return sorted(names, key=rank, reverse=True)[:limit]
+    return ranked[:limit]
 
 
 def pick_gemini_model(client, preferred: str | None = None) -> str:

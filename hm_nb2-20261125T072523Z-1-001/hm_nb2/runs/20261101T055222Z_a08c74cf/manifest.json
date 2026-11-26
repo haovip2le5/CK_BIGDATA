@@ -1,0 +1,266 @@
+{
+  "status": "ready",
+  "run_id": "20261101T055222Z_a08c74cf",
+  "config_hash": "24520be1307ee88f7567339b9d96937a670d68d3475ad7929d2f95df139137f9",
+  "schema_version": "hm_recommendations_v1",
+  "pipeline_version": "nb2_experiments_v1_rolling_als",
+  "data_version": "48f7af33db2fcae2ea3af2f85ff8163e34e3959ea9adc7144211837781378480",
+  "nb1_run_id": "20261028T071122Z_7e12f2e3",
+  "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+  "protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": null,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "input_nb1_protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": 12,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "history_policy_override": {
+    "authorized_change": "User requested ALS training on all history before each cutoff",
+    "input_nb1_run_id": "20261028T071122Z_7e12f2e3",
+    "input_als_history_weeks": 12,
+    "effective_als_history_weeks": null,
+    "training_history_mode": "all_before_cutoff",
+    "unchanged_fields": [
+      "seed",
+      "k",
+      "cohort_buckets",
+      "cohort_keep",
+      "mapping_version",
+      "validation_start",
+      "validation_end",
+      "test_start",
+      "test_end"
+    ],
+    "nb1_artifacts_modified": false
+  },
+  "training_history_mode": "all_before_cutoff",
+  "prediction_scope": "evaluation_and_demo",
+  "evaluation_definition": "cohort users with >=1 distinct purchased item in target window",
+  "windows": [
+    "V",
+    "T"
+  ],
+  "methods": [
+    "popularity",
+    "recent_repeat_popularity",
+    "als",
+    "recent_repeat_als_popularity"
+  ],
+  "selected_method_on_V": "als",
+  "selected_als_params": {
+    "rank": 32,
+    "regParam": 0.1,
+    "alpha": 10.0,
+    "maxIter": 5
+  },
+  "primary_method": "als",
+  "primary_method_policy": "fixed_als_by_user",
+  "selection_scope": "rolling_validation_only",
+  "selected_candidate_id": "time30_p0",
+  "experiment_folds": [
+    {
+      "id": "CV_2",
+      "start": "2020-08-26",
+      "end": "2020-09-01"
+    },
+    {
+      "id": "CV_1",
+      "start": "2020-09-02",
+      "end": "2020-09-08"
+    },
+    {
+      "id": "CV_0",
+      "start": "2020-09-09",
+      "end": "2020-09-15"
+    }
+  ],
+  "experiment_plan_sha256": "f633b4b4fbb65133002282dc29e92cdb29c597d48c930453f780f0939a2bfc49",
+  "planned_als_fits": 17,
+  "interaction_signal": {
+    "mode": "time_decay",
+    "half_life_days": 30.0,
+    "rating_col": "strength",
+    "reference_rule": "target_window_start_minus_1_day",
+    "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+    "log_transform": null,
+    "all_prior_rows_retained": true,
+    "spec_version": "hm_als_signal_v1"
+  },
+  "rating_col": "strength",
+  "test_previously_reviewed": true,
+  "evaluation_context": "followup_after_prior_test_review",
+  "best_validation_method_observed": "recent_repeat_als_popularity",
+  "test_executed": true,
+  "selection_lock_sha256": "98b1918f113631e07b22223d5a69c5ff92ad81ae41331d0cf69807550551990b",
+  "all_checks_passed": true,
+  "models": {
+    "V": "models/V_als",
+    "T": "models/T_als"
+  },
+  "artifacts": {
+    "recommendations": {
+      "path": "recommendations.parquet",
+      "format": "parquet",
+      "rows": 138240
+    },
+    "history_policy_override": {
+      "path": "history_policy_override.json",
+      "format": "json"
+    },
+    "interaction_signal": {
+      "path": "interaction_signal.json",
+      "format": "json"
+    },
+    "experiment_plan": {
+      "path": "experiments/plan.json",
+      "format": "json"
+    },
+    "experiment_metrics": {
+      "path": "experiments/fold_metrics.csv",
+      "format": "csv"
+    },
+    "experiment_summary": {
+      "path": "experiments/candidate_summary.csv",
+      "format": "csv"
+    },
+    "experiment_users": {
+      "path": "experiments/per_user_metrics.csv",
+      "format": "csv"
+    },
+    "experiment_scopes": {
+      "path": "experiments/training_scopes.csv",
+      "format": "csv"
+    },
+    "experiment_selection": {
+      "path": "experiments/selection.json",
+      "format": "json"
+    },
+    "metrics": {
+      "path": "metrics.csv",
+      "format": "csv"
+    },
+    "timings": {
+      "path": "timings.csv",
+      "format": "csv"
+    },
+    "model_benchmarks": {
+      "path": "model_benchmarks.csv",
+      "format": "csv"
+    },
+    "data_scopes": {
+      "path": "data_scopes.csv",
+      "format": "csv"
+    },
+    "validation_trials": {
+      "path": "als_validation_trials.csv",
+      "format": "csv"
+    },
+    "selection_lock": {
+      "path": "selection_lock.json",
+      "format": "json"
+    },
+    "checks": {
+      "path": "checks.json",
+      "format": "json"
+    },
+    "demo_recommendations": {
+      "path": "demo_recommendations.parquet",
+      "format": "parquet"
+    },
+    "demo_json": {
+      "path": "demo_recommendations.json",
+      "format": "json"
+    },
+    "article_lookup": {
+      "path": "article_lookup.parquet",
+      "format": "parquet"
+    },
+    "demo_history": {
+      "path": "demo_history.parquet",
+      "format": "parquet"
+    }
+  },
+  "metrics_semantics": {
+    "map_at_12": "macro AP; denominator=min(unique labels,12)",
+    "recall_at_12": "macro recall; denominator=all unique target labels",
+    "popularity_fill_user_rate": "fraction of evaluated users needing >=1 popularity_fill row",
+    "missing_als_factor_user_rate": "model-independent cohort diagnostic for current ALS training window"
+  },
+  "timing_limitation": "single runs; shared phase timings; training/tuning cost retained in timings.csv",
+  "scope_limitation": "offline backtest, not a live sales prediction service"
+}

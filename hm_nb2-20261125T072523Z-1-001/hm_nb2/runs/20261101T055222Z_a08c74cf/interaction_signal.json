@@ -1,0 +1,19 @@
+{
+  "signal_spec": {
+    "mode": "time_decay",
+    "half_life_days": 30.0,
+    "rating_col": "strength",
+    "reference_rule": "target_window_start_minus_1_day",
+    "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+    "log_transform": null,
+    "all_prior_rows_retained": true,
+    "spec_version": "hm_als_signal_v1"
+  },
+  "references": {
+    "V": "2020-09-08",
+    "T": "2020-09-15"
+  },
+  "selected_by": "rolling_validation_only",
+  "candidate_id": "time30_p0",
+  "plan_sha256": "f633b4b4fbb65133002282dc29e92cdb29c597d48c930453f780f0939a2bfc49"
+}

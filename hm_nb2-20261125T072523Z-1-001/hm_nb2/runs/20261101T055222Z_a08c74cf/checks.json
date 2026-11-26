@@ -1,0 +1,1500 @@
+[
+  {
+    "check": "nb1_ready",
+    "passed": true,
+    "details": {
+      "run_id": "20261028T071122Z_7e12f2e3",
+      "status": "ready"
+    }
+  },
+  {
+    "check": "nb1_schema_supported",
+    "passed": true,
+    "details": "hm_transactions_v1"
+  },
+  {
+    "check": "artifact_transactions",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifact_cohort",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifact_user_map",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifact_item_map",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifact_articles",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifact_protocol",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifact_demo_history",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "protocol_matches_manifest",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "mapping_version_matches",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "temporal_windows",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "history_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "eligibility_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "effective_full_history",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "only_history_policy_changed",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "experiment_offsets",
+    "passed": true,
+    "details": [
+      2,
+      1,
+      0
+    ]
+  },
+  {
+    "check": "all_experiment_folds_before_test",
+    "passed": true,
+    "details": [
+      {
+        "id": "CV_2",
+        "start": "2020-08-26",
+        "end": "2020-09-01"
+      },
+      {
+        "id": "CV_1",
+        "start": "2020-09-02",
+        "end": "2020-09-08"
+      },
+      {
+        "id": "CV_0",
+        "start": "2020-09-09",
+        "end": "2020-09-15"
+      }
+    ]
+  },
+  {
+    "check": "bounded_experiment_candidates",
+    "passed": true,
+    "details": 5
+  },
+  {
+    "check": "fit_budget",
+    "passed": true,
+    "details": {
+      "planned": 17,
+      "limit": 40
+    }
+  },
+  {
+    "check": "string_customer_id_20",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "string_article_id_21",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "string_customer_id_22",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "string_customer_id_23",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "string_article_id_24",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "transaction_date",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "partition_date",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "mapping_user_idx",
+    "passed": true,
+    "details": {
+      "rows": 1371980,
+      "keys": 1371980,
+      "indices": 1371980,
+      "lo": 0,
+      "hi": 1371979
+    }
+  },
+  {
+    "check": "mapping_item_idx",
+    "passed": true,
+    "details": {
+      "rows": 105542,
+      "keys": 105542,
+      "indices": 105542,
+      "lo": 0,
+      "hi": 105541
+    }
+  },
+  {
+    "check": "bounded_item_map",
+    "passed": true,
+    "details": 105542
+  },
+  {
+    "check": "source_row_count",
+    "passed": true,
+    "details": 31788324
+  },
+  {
+    "check": "cohort_unique",
+    "passed": true,
+    "details": {
+      "rows": 27375,
+      "unique": 27375
+    }
+  },
+  {
+    "check": "cohort_hash_matches_nb1_protocol",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "cohort_mapping_complete",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "demo_is_in_cohort",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "bounded_demo",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "metric_and_fallback_unit_tests",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "plan_unchanged_CV_2",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_eval_size",
+    "passed": true,
+    "details": {
+      "users": 1546,
+      "limit": 20000
+    }
+  },
+  {
+    "check": "CV_2_prediction_size",
+    "passed": true,
+    "details": {
+      "users": 1565,
+      "limit": 50000
+    }
+  },
+  {
+    "check": "CV_2_all_history_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_history_cutoff",
+    "passed": true,
+    "details": {
+      "training_rows": 30744934,
+      "min_date": "2018-09-20",
+      "max_date": "2020-08-25"
+    }
+  },
+  {
+    "check": "CV_2_valid_event_weights",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 30744934.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_2_valid_als_strengths",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 30744934.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_2_all_history_rows_used",
+    "passed": true,
+    "details": {
+      "training_rows": 30744934,
+      "all_rows_before_cutoff": 30744934,
+      "purchase_rows_represented_in_interactions": 30744934
+    }
+  },
+  {
+    "check": "CV_2_nonempty_training",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "items": 101151
+    }
+  },
+  {
+    "check": "CV_2_all_prediction_users_mapped",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_pop_has_k",
+    "passed": true,
+    "details": 12
+  },
+  {
+    "check": "CV_2_repeat_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_raw_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 30744934.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_2_raw_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_raw_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_raw_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_raw_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1437,
+      "expected": 1437
+    }
+  },
+  {
+    "check": "CV_2_raw_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_log_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 19911211.417196155,
+      "min_strength": 0.6931471824645996,
+      "max_strength": 6.347389221191406
+    }
+  },
+  {
+    "check": "CV_2_log_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_log_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_log_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_log_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1437,
+      "expected": 1437
+    }
+  },
+  {
+    "check": "CV_2_log_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time30_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1916738.8341638723,
+      "min_strength": 8.429369557916289e-08,
+      "max_strength": 69.58637237548828
+    }
+  },
+  {
+    "check": "CV_2_time30_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time30_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time30_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time30_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1437,
+      "expected": 1437
+    }
+  },
+  {
+    "check": "CV_2_time30_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time90_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 5638496.849539331,
+      "min_strength": 0.004384617321193218,
+      "max_strength": 73.11756134033203
+    }
+  },
+  {
+    "check": "CV_2_time90_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time90_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time90_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time90_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1437,
+      "expected": 1437
+    }
+  },
+  {
+    "check": "CV_2_time90_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time180_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26407144,
+      "purchase_rows_represented": 30744934,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 10485720.82940127,
+      "min_strength": 0.06621644645929337,
+      "max_strength": 74.04822540283203
+    }
+  },
+  {
+    "check": "CV_2_time180_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time180_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time180_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_2_time180_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1437,
+      "expected": 1437
+    }
+  },
+  {
+    "check": "CV_2_time180_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "plan_unchanged_CV_1",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_eval_size",
+    "passed": true,
+    "details": {
+      "users": 1544,
+      "limit": 20000
+    }
+  },
+  {
+    "check": "CV_1_prediction_size",
+    "passed": true,
+    "details": {
+      "users": 1563,
+      "limit": 50000
+    }
+  },
+  {
+    "check": "CV_1_all_history_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_history_cutoff",
+    "passed": true,
+    "details": {
+      "training_rows": 31028115,
+      "min_date": "2018-09-20",
+      "max_date": "2020-09-01"
+    }
+  },
+  {
+    "check": "CV_1_valid_event_weights",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 31028115.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_1_valid_als_strengths",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 31028115.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_1_all_history_rows_used",
+    "passed": true,
+    "details": {
+      "training_rows": 31028115,
+      "all_rows_before_cutoff": 31028115,
+      "purchase_rows_represented_in_interactions": 31028115
+    }
+  },
+  {
+    "check": "CV_1_nonempty_training",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "items": 101945
+    }
+  },
+  {
+    "check": "CV_1_all_prediction_users_mapped",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_pop_has_k",
+    "passed": true,
+    "details": 12
+  },
+  {
+    "check": "CV_1_repeat_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_raw_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 31028115.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_1_raw_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_raw_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_raw_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_raw_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1433,
+      "expected": 1433
+    }
+  },
+  {
+    "check": "CV_1_raw_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_log_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 20095583.52119696,
+      "min_strength": 0.6931471824645996,
+      "max_strength": 6.347389221191406
+    }
+  },
+  {
+    "check": "CV_1_log_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_log_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_log_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_log_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1433,
+      "expected": 1433
+    }
+  },
+  {
+    "check": "CV_1_log_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time30_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1894146.9405563325,
+      "min_strength": 7.170587679183882e-08,
+      "max_strength": 59.19484329223633
+    }
+  },
+  {
+    "check": "CV_1_time30_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time30_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time30_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time30_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1433,
+      "expected": 1433
+    }
+  },
+  {
+    "check": "CV_1_time30_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time90_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 5619010.481819486,
+      "min_strength": 0.00415449496358633,
+      "max_strength": 69.28005981445312
+    }
+  },
+  {
+    "check": "CV_1_time90_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time90_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time90_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time90_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1433,
+      "expected": 1433
+    }
+  },
+  {
+    "check": "CV_1_time90_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time180_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26653314,
+      "purchase_rows_represented": 31028115,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 10486630.128317602,
+      "min_strength": 0.06445537507534027,
+      "max_strength": 72.07886505126953
+    }
+  },
+  {
+    "check": "CV_1_time180_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time180_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time180_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_1_time180_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1433,
+      "expected": 1433
+    }
+  },
+  {
+    "check": "CV_1_time180_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "plan_unchanged_CV_0",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_eval_size",
+    "passed": true,
+    "details": {
+      "users": 1441,
+      "limit": 20000
+    }
+  },
+  {
+    "check": "CV_0_prediction_size",
+    "passed": true,
+    "details": {
+      "users": 1458,
+      "limit": 50000
+    }
+  },
+  {
+    "check": "CV_0_all_history_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_history_cutoff",
+    "passed": true,
+    "details": {
+      "training_rows": 31292772,
+      "min_date": "2018-09-20",
+      "max_date": "2020-09-08"
+    }
+  },
+  {
+    "check": "CV_0_valid_event_weights",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 31292772.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_0_valid_als_strengths",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 31292772.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_0_all_history_rows_used",
+    "passed": true,
+    "details": {
+      "training_rows": 31292772,
+      "all_rows_before_cutoff": 31292772,
+      "purchase_rows_represented_in_interactions": 31292772
+    }
+  },
+  {
+    "check": "CV_0_nonempty_training",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "items": 102967
+    }
+  },
+  {
+    "check": "CV_0_all_prediction_users_mapped",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_pop_has_k",
+    "passed": true,
+    "details": 12
+  },
+  {
+    "check": "CV_0_repeat_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_raw_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 31292772.0,
+      "min_strength": 1.0,
+      "max_strength": 570.0
+    }
+  },
+  {
+    "check": "CV_0_raw_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_raw_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_raw_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_raw_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1349,
+      "expected": 1349
+    }
+  },
+  {
+    "check": "CV_0_raw_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_log_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 20267400.766364217,
+      "min_strength": 0.6931471824645996,
+      "max_strength": 6.347389221191406
+    }
+  },
+  {
+    "check": "CV_0_log_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_log_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_log_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_log_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1349,
+      "expected": 1349
+    }
+  },
+  {
+    "check": "CV_0_log_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time30_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1858512.4130284418,
+      "min_strength": 6.099783433910488e-08,
+      "max_strength": 57.0
+    }
+  },
+  {
+    "check": "CV_0_time30_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time30_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time30_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time30_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1349,
+      "expected": 1349
+    }
+  },
+  {
+    "check": "CV_0_time30_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time90_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 5582757.279271173,
+      "min_strength": 0.003936450462788343,
+      "max_strength": 65.64396667480469
+    }
+  },
+  {
+    "check": "CV_0_time90_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time90_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time90_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time90_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1349,
+      "expected": 1349
+    }
+  },
+  {
+    "check": "CV_0_time90_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time180_p0_valid_strength",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 10469362.62488056,
+      "min_strength": 0.06274113804101944,
+      "max_strength": 70.16188049316406
+    }
+  },
+  {
+    "check": "CV_0_time180_p0_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time180_p0_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time180_p0_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "CV_0_time180_p0_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1349,
+      "expected": 1349
+    }
+  },
+  {
+    "check": "CV_0_time180_p0_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "raw_p0_complete_folds",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "log_p0_complete_folds",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "time30_p0_complete_folds",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "time90_p0_complete_folds",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "time180_p0_complete_folds",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "plan_unchanged_after_cv",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_eval_size",
+    "passed": true,
+    "details": {
+      "users": 1441,
+      "limit": 20000
+    }
+  },
+  {
+    "check": "V_prediction_size",
+    "passed": true,
+    "details": {
+      "users": 1458,
+      "limit": 50000
+    }
+  },
+  {
+    "check": "V_all_history_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_history_cutoff",
+    "passed": true,
+    "details": {
+      "training_rows": 31292772,
+      "min_date": "2018-09-20",
+      "max_date": "2020-09-08"
+    }
+  },
+  {
+    "check": "V_valid_event_weights",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1858512.4130284418,
+      "min_strength": 6.099783433910488e-08,
+      "max_strength": 57.0
+    }
+  },
+  {
+    "check": "V_valid_als_strengths",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "purchase_rows_represented": 31292772,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1858512.4130284418,
+      "min_strength": 6.099783433910488e-08,
+      "max_strength": 57.0
+    }
+  },
+  {
+    "check": "V_all_history_rows_used",
+    "passed": true,
+    "details": {
+      "training_rows": 31292772,
+      "all_rows_before_cutoff": 31292772,
+      "purchase_rows_represented_in_interactions": 31292772
+    }
+  },
+  {
+    "check": "V_nonempty_training",
+    "passed": true,
+    "details": {
+      "pairs": 26882193,
+      "items": 102967
+    }
+  },
+  {
+    "check": "V_all_prediction_users_mapped",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_pop_has_k",
+    "passed": true,
+    "details": 12
+  },
+  {
+    "check": "V_repeat_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_selected_refit_V_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_selected_refit_V_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_selected_refit_V_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_selected_refit_V_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1349,
+      "expected": 1349
+    }
+  },
+  {
+    "check": "V_selected_refit_V_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "V_saved_als_roundtrip",
+    "passed": true,
+    "details": {
+      "path": "/kaggle/working/hm_nb2/runs/20261101T055222Z_a08c74cf/models/V_als",
+      "rank": 32
+    }
+  },
+  {
+    "check": "V_popularity_prediction_count",
+    "passed": true,
+    "details": 17496
+  },
+  {
+    "check": "V_recent_repeat_popularity_prediction_count",
+    "passed": true,
+    "details": 17496
+  },
+  {
+    "check": "V_als_prediction_count",
+    "passed": true,
+    "details": 17496
+  },
+  {
+    "check": "V_recent_repeat_als_popularity_prediction_count",
+    "passed": true,
+    "details": 17496
+  },
+  {
+    "check": "V_saved_top12_contract",
+    "passed": true,
+    "details": 0
+  },
+  {
+    "check": "V_saved_all_users",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "experiment_plan_unchanged_before_test",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "selection_lock_unchanged_before_test",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "locked_signal_matches_config",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_eval_size",
+    "passed": true,
+    "details": {
+      "users": 1402,
+      "limit": 20000
+    }
+  },
+  {
+    "check": "T_prediction_size",
+    "passed": true,
+    "details": {
+      "users": 1422,
+      "limit": 50000
+    }
+  },
+  {
+    "check": "T_all_history_policy",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_history_cutoff",
+    "passed": true,
+    "details": {
+      "training_rows": 31548013,
+      "min_date": "2018-09-20",
+      "max_date": "2020-09-15"
+    }
+  },
+  {
+    "check": "T_valid_event_weights",
+    "passed": true,
+    "details": {
+      "pairs": 27101148,
+      "purchase_rows_represented": 31548013,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1817953.9942044786,
+      "min_strength": 5.188885765505802e-08,
+      "max_strength": 55.99638366699219
+    }
+  },
+  {
+    "check": "T_valid_als_strengths",
+    "passed": true,
+    "details": {
+      "pairs": 27101148,
+      "purchase_rows_represented": 31548013,
+      "invalid_event_rows": 0,
+      "invalid_strength_pairs": 0,
+      "sum_strength": 1817953.9942044786,
+      "min_strength": 5.188885765505802e-08,
+      "max_strength": 55.99638366699219
+    }
+  },
+  {
+    "check": "T_all_history_rows_used",
+    "passed": true,
+    "details": {
+      "training_rows": 31548013,
+      "all_rows_before_cutoff": 31548013,
+      "purchase_rows_represented_in_interactions": 31548013
+    }
+  },
+  {
+    "check": "T_nonempty_training",
+    "passed": true,
+    "details": {
+      "pairs": 27101148,
+      "items": 103880
+    }
+  },
+  {
+    "check": "T_all_prediction_users_mapped",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_pop_has_k",
+    "passed": true,
+    "details": 12
+  },
+  {
+    "check": "T_repeat_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_locked_als_rating_col",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_locked_als_factor_count",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_locked_als_als_collect_bound",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_locked_als_als_coverage",
+    "passed": true,
+    "details": {
+      "output": 1321,
+      "expected": 1321
+    }
+  },
+  {
+    "check": "T_locked_als_raw_als_top12",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "T_saved_als_roundtrip",
+    "passed": true,
+    "details": {
+      "path": "/kaggle/working/hm_nb2/runs/20261101T055222Z_a08c74cf/models/T_als",
+      "rank": 32
+    }
+  },
+  {
+    "check": "T_popularity_prediction_count",
+    "passed": true,
+    "details": 17064
+  },
+  {
+    "check": "T_recent_repeat_popularity_prediction_count",
+    "passed": true,
+    "details": 17064
+  },
+  {
+    "check": "T_als_prediction_count",
+    "passed": true,
+    "details": 17064
+  },
+  {
+    "check": "T_recent_repeat_als_popularity_prediction_count",
+    "passed": true,
+    "details": 17064
+  },
+  {
+    "check": "T_saved_top12_contract",
+    "passed": true,
+    "details": 0
+  },
+  {
+    "check": "T_saved_all_users",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "selection_lock_unchanged_after_test",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "combined_prediction_rows",
+    "passed": true,
+    "details": 138240
+  },
+  {
+    "check": "bounded_demo_export",
+    "passed": true,
+    "details": 1920
+  },
+  {
+    "check": "all_checks_passed",
+    "passed": true,
+    "details": null
+  },
+  {
+    "check": "artifacts_exist",
+    "passed": true,
+    "details": null
+  }
+]

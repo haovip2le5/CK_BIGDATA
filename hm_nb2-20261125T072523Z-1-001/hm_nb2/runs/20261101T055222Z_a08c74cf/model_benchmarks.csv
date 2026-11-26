@@ -1,0 +1,9 @@
+run_id,window,model,fit_seconds,popularity_seconds,repeat_seconds,als_recommend_seconds,assembly_evaluation_seconds,prediction_users,training_pairs,note
+20261101T055222Z_a08c74cf,V,popularity,,0.5714544789998399,,,0.029252749999614025,1458,,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,V,recent_repeat_popularity,,0.5714544789998399,1.3813921450000635,,0.04220029600037378,1458,,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,V,als,391.28104531700046,0.5714544789998399,,24.455811570999686,0.028666148999946017,1458,26882193,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,V,recent_repeat_als_popularity,391.28104531700046,0.5714544789998399,1.3813921450000635,24.455811570999686,0.055127521000031265,1458,26882193,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,T,popularity,,0.5349333980002484,,,0.026901746001385618,1422,,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,T,recent_repeat_popularity,,0.5349333980002484,1.5040088159994411,,0.026891262999924948,1422,,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,T,als,398.54205133399955,0.5349333980002484,,26.223234750999836,0.03417258499939635,1422,27101148,shared phase timings; not independently repeated end-to-end method latency
+20261101T055222Z_a08c74cf,T,recent_repeat_als_popularity,398.54205133399955,0.5349333980002484,1.5040088159994411,26.223234750999836,0.03736568800013629,1422,27101148,shared phase timings; not independently repeated end-to-end method latency

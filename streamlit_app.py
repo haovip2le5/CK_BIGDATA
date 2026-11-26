@@ -10,8 +10,8 @@ from hm_ui import (default_image_source, hero, inject_css, kpis, product_cards, 
 st.set_page_config(page_title="Retail Transaction Lab · H&M", page_icon="🛍️", layout="wide")
 inject_css()
 
-METHODS = {"als": "ALS · mô hình đã học", "recent_repeat_als_popularity": "Hybrid · mua lại + ALS",
-           "recent_repeat_popularity": "Mua lại + phổ biến", "popularity": "Sản phẩm phổ biến"}
+METHODS = {"recent_repeat_als_popularity": "Lai phân tầng A5", "als": "ALS A5",
+           "recent_repeat_popularity": "Mua lại + phổ biến", "popularity": "Phổ biến"}
 SOURCES = {"als": "ALS tính điểm", "recent_repeat": "Mua lại gần đây",
            "popularity": "Phổ biến", "popularity_fill": "Phổ biến bổ sung"}
 SOURCE_KIND = {"als": "als", "recent_repeat": "repeat"}
@@ -108,10 +108,10 @@ if st.session_state.get('predict_window') not in windows:
     st.session_state['predict_window'] = window
 ctx = model_context(runs, window)
 
-hero('Gợi ý cá nhân hoá · ALS Time30',
+hero('Gợi ý cá nhân hoá · Lai phân tầng A5',
      'Gợi ý sản phẩm',
-     'Chọn khách và giai đoạn để tạo 12 gợi ý từ mô hình ALS đã lưu. Cấu hình mô hình được lựa chọn '
-     'trong thí nghiệm A5 và dùng lại khi huấn luyện final.',
+     'Chọn khách và giai đoạn để tạo Top-12 gợi ý chính theo chiến lược Lai phân tầng A5 (Mua lại 4 tuần → ALS Time30 → Phổ biến 1 tuần). '
+     'Cấu hình ALS Time30 được khóa từ thí nghiệm A5 và huấn luyện lại ở bước final.',
      [('Mô hình học đến', str(ctx['history_end'])), ('Dự đoán cho', f"{ctx['cutoff']} → {ctx['target_end']}"),
       ('Mốc', 'Sau dữ liệu' if window == 'F' else 'Đối chiếu ' + window)])
 
@@ -137,9 +137,10 @@ with st.container(border=True):
                             width='stretch')
 
 with st.expander('Bốn cách tạo gợi ý khác nhau thế nào?'):
-    st.markdown('**ALS · phương án chính:** xếp hạng theo điểm từ factor khách và sản phẩm. '
+    st.markdown('**Lai phân tầng A5 · gợi ý chính (Top-12):** ưu tiên sản phẩm mua lại trong 4 tuần gần nhất, '
+                'sau đó bổ sung từ ALS Time30 và cuối cùng danh sách phổ biến 1 tuần.\n\n'
+                '**ALS đơn lẻ:** xếp hạng theo điểm từ factor khách và sản phẩm. '
                 'Khách chưa có factor được bổ sung bằng sản phẩm phổ biến.\n\n'
-                '**Hybrid:** ưu tiên sản phẩm mua lại trong 4 tuần gần nhất, sau đó ALS và cuối cùng Popularity.\n\n'
                 '**Mua lại + phổ biến:** ưu tiên lịch sử gần đây rồi bổ sung sản phẩm phổ biến.\n\n'
                 '**Sản phẩm phổ biến:** sản phẩm có nhiều lượt mua trong tuần trước mốc dự đoán. '
                 'Các danh sách loại sản phẩm trùng. Điểm ALS không phải xác suất mua.')

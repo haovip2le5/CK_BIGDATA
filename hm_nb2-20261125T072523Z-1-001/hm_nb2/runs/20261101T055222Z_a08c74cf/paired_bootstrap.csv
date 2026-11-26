@@ -1,0 +1,17 @@
+window,left,right,metric,observed_difference,ci_low,ci_high,bootstrap_repeats,n_users,method
+V,als,popularity,map_at_12,0.007175626343738766,0.00310985011210549,0.011298725342466663,300,1441,paired_user_bootstrap
+V,als,popularity,recall_at_12,0.012111955659017275,0.0036911179941193817,0.020935348416310093,300,1441,paired_user_bootstrap
+V,als,recent_repeat_popularity,map_at_12,-0.01045565379737251,-0.015477427292348932,-0.005226797411760113,300,1441,paired_user_bootstrap
+V,als,recent_repeat_popularity,recall_at_12,-0.014229547375418533,-0.02358659850259914,-0.0061678293159596834,300,1441,paired_user_bootstrap
+V,als,recent_repeat_als_popularity,map_at_12,-0.011679292651129339,-0.016489484387067082,-0.006828535428639527,300,1441,paired_user_bootstrap
+V,als,recent_repeat_als_popularity,recall_at_12,-0.017509046040066402,-0.023224178490189113,-0.011685267864448196,300,1441,paired_user_bootstrap
+V,recent_repeat_als_popularity,recent_repeat_popularity,map_at_12,0.0012236388537568272,-0.001085296639772698,0.0033443705899248908,300,1441,paired_user_bootstrap
+V,recent_repeat_als_popularity,recent_repeat_popularity,recall_at_12,0.0032794986646478663,-0.003952024583096754,0.010313959837294323,300,1441,paired_user_bootstrap
+T,als,popularity,map_at_12,0.007321005508862142,0.003032310406429968,0.012750435054342417,300,1402,paired_user_bootstrap
+T,als,popularity,recall_at_12,0.012479834247140352,0.0019809289270327074,0.022615999868960856,300,1402,paired_user_bootstrap
+T,als,recent_repeat_popularity,map_at_12,-0.006115994807001702,-0.011157473236200055,-0.0002928276389069006,300,1402,paired_user_bootstrap
+T,als,recent_repeat_popularity,recall_at_12,-0.008944602715553546,-0.01911985036599282,0.0026742809886651795,300,1402,paired_user_bootstrap
+T,als,recent_repeat_als_popularity,map_at_12,-0.00856257291914686,-0.013306817345556646,-0.0038082051859022275,300,1402,paired_user_bootstrap
+T,als,recent_repeat_als_popularity,recall_at_12,-0.015066423120540856,-0.02121546133907676,-0.009763019602690543,300,1402,paired_user_bootstrap
+T,recent_repeat_als_popularity,recent_repeat_popularity,map_at_12,0.0024465781121451595,-0.00037581883227241026,0.005221138245010392,300,1402,paired_user_bootstrap
+T,recent_repeat_als_popularity,recent_repeat_popularity,recall_at_12,0.006121820404987309,-0.002884230011548128,0.015782143834925565,300,1402,paired_user_bootstrap

@@ -321,10 +321,10 @@ def render_customer(runs: ProjectRuns, lookup: pd.DataFrame, demo_customers: lis
     context = model_context(runs, windows[0])
     label = f"{_d(context['cutoff'])}–{_d(context['target_end'])} (học đến {_d(context['history_end'])})"
     key = ("cx_pred", str(runs.root), customer, windows[0], context["run_id"])
-    if st.button(f"▶ Dự đoán 12 sản phẩm bằng ALS cho {label}", key="cx_predict", type="primary"):
-        with st.spinner("Đang tính điểm ALS…"):
+    if st.button(f"▶ Dự đoán 12 sản phẩm (Lai phân tầng A5) cho {label}", key="cx_predict", type="primary"):
+        with st.spinner("Đang tính gợi ý Lai phân tầng A5…"):
             try:
-                st.session_state["cx_prediction"] = (key, predict_customer(runs, lookup, customer, windows[0], "als", False))
+                st.session_state["cx_prediction"] = (key, predict_customer(runs, lookup, customer, windows[0], "recent_repeat_als_popularity", False))
             except (OSError, ValueError, KeyError) as exc:
                 st.session_state.pop("cx_prediction", None)
                 st.error(str(exc))

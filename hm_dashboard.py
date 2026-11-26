@@ -12,17 +12,17 @@ from hm_demo_data import infer_als, load_lightgbm_comparison, load_nb1b, load_pr
 from hm_ui import default_image_source, hero, kpis, product_strip, side_label
 
 SOURCE_LABELS = {"als": "ALS", "recent_repeat": "Mua lại", "popularity": "Phổ biến",
-                 "popularity_fill": "Phổ biến bổ sung"}
+                 "popularity_fill": "Phổ biến bổ sung", "lightgbm": "LightGBM"}
 
 
 
 
 METHODS = {
-    # Same names as the recommendation page and the chat assistant.
-    "popularity": "Sản phẩm phổ biến",
+    # Unified method names matching the evaluation comparison table.
+    "popularity": "Phổ biến",
     "recent_repeat_popularity": "Mua lại + phổ biến",
-    "als": "ALS · mô hình đã học",
-    "recent_repeat_als_popularity": "Hybrid · mua lại + ALS",
+    "als": "ALS A5",
+    "recent_repeat_als_popularity": "Lai A5",
 }
 REPORT_METHODS = {
     "popularity": "Phổ biến",
@@ -302,7 +302,7 @@ def render_report(runs):
     summary = model_summary(selection, runs.serving)
     kpis([
         ("Mô hình nhóm chốt", summary["name"], "Cấu hình được A5 lựa chọn"),
-        ("Phương pháp demo", "ALS" if selection.get("selected_method") == "als" else summary["method"],
+        ("Phương pháp demo", REPORT_METHODS.get(selection.get("selected_method"), summary["method"]),
          "Popularity dự phòng khi thiếu factor"),
         ("Mô hình final", summary["final_status"], "Dùng cùng lựa chọn đã khóa của NB2"),
     ], accent_first=True)
@@ -539,23 +539,33 @@ def render_report(runs):
                 f"{REPORT_METHODS[test_best['model']]} có MAP@12 cao nhất trên test trong bốn phương pháp của A5."
             )
         st.subheader("Xem gợi ý cho khách demo")
+        demo_all = data.get("demo_all", demo)
+        demo_methods = [m for m in REPORT_METHODS if m in set(demo_all["model"])]
+        default_idx = demo_methods.index(selection["selected_method"]) if selection["selected_method"] in demo_methods else 0
         c1, c2, c3 = st.columns(3)
         with c1:
             window = st.selectbox("Cửa sổ", ["V", "T"], index=1, format_func=lambda x: "Validation" if x == "V" else "Test")
         with c2:
-            model = st.selectbox("Phương pháp", list(METHODS), index=list(METHODS).index(selection["selected_method"]), format_func=METHODS.get)
+            model = st.selectbox("Phương pháp", demo_methods, index=default_idx, format_func=REPORT_METHODS.get)
+        win_df = demo_all[demo_all["window"] == window]
+        model_custs = set(win_df[win_df["model"] == model]["customer_id"].dropna().unique())
+        cust_method_counts = win_df.groupby("customer_id")["model"].nunique()
+        full6_custs = sorted(c for c, cnt in cust_method_counts.items() if cnt == len(demo_methods) and c in model_custs)
+        other_custs = sorted(model_custs - set(full6_custs))
+        rec_customer_options = full6_custs + other_custs
         with c3:
-            customer = st.selectbox("Khách demo", demo_customers, key="rec_customer", format_func=lambda value: value[:16] + "…")
+            customer = st.selectbox("Khách demo", rec_customer_options, key="rec_customer", format_func=lambda value: value[:16] + "…")
 
-        chosen = demo[
-            (demo["window"] == window) & (demo["model"] == model) & (demo["customer_id"] == customer)
+        chosen = demo_all[
+            (demo_all["window"] == window) & (demo_all["model"] == model) & (demo_all["customer_id"] == customer)
         ].sort_values("rank")
         if len(chosen) != int(runs.nb2["protocol"]["k"]):
-            st.error("Danh sách gợi ý của khách này không đủ 12 sản phẩm. Kiểm tra output NB2.")
+            st.error("Danh sách gợi ý của khách này không đủ 12 sản phẩm. Kiểm tra output đã lưu.")
         else:
             target_start = chosen["target_window_start"].iloc[0]
             target_end = chosen["target_window_end"].iloc[0]
-            st.caption(f"Mốc mục tiêu: {target_start} đến {target_end}. Score ALS là điểm xếp hạng, không phải xác suất mua.")
+            score_note = "Điểm LightGBM là điểm xếp hạng LambdaRank." if model.startswith("lgbm_") else "Score ALS là điểm xếp hạng, không phải xác suất mua."
+            st.caption(f"Mốc mục tiêu: {target_start} đến {target_end}. {score_note}")
             image_source = st.session_state.get("image_root") or default_image_source(runs.root)
             product_strip([{
                 "article_id": str(r.article_id), "name": str(r.prod_name) if pd.notna(r.prod_name) else "Sản phẩm",
@@ -586,8 +596,8 @@ def render_report(runs):
                     "rank": "Hạng", "article_id": "Mã sản phẩm", "prod_name": "Tên sản phẩm",
                     "product_group_name": "Nhóm", "colour_group_name": "Màu", "als_score": "Điểm ALS"
                 }))
-                saved_als = demo[
-                    (demo["window"] == window) & (demo["model"] == "als") & (demo["customer_id"] == customer)
+                saved_als = demo_all[
+                    (demo_all["window"] == window) & (demo_all["model"] == "als") & (demo_all["customer_id"] == customer)
                 ].sort_values("rank")
                 if live["article_id"].tolist() == saved_als["article_id"].tolist():
                     st.success("Top-12 tính mới từ mô hình khớp hoàn toàn với output ALS đã lưu.")

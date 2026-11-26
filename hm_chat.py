@@ -25,6 +25,36 @@ SUGGESTIONS = [
 SOURCES = {"als": "ALS tính điểm", "recent_repeat": "Mua lại gần đây",
            "popularity": "Phổ biến", "popularity_fill": "Phổ biến bổ sung"}
 TIME_AXES = {"Tháng", "Ngày", "Tuần bắt đầu"}
+CHAT_SETTING_DEFAULTS = {
+    "use_ai": False,
+    "ai_key": "",
+    "gemini_model": "",
+}
+
+
+def _save_chat_setting(key: str) -> None:
+    if key not in st.session_state:
+        return
+    value = st.session_state[key]
+    backup = f"_chat_{key}"
+    if key in ("ai_key", "gemini_model") and st.session_state.get(backup) != value:
+        st.session_state.pop("gemini_active", None)
+    st.session_state[backup] = value
+
+
+def _sync_chat_settings() -> None:
+    """Keep chat AI settings across Streamlit page navigation.
+
+    Streamlit drops unrendered widget keys whenever another page renders; mirror
+    the latest values in non-widget keys and rehydrate them on return.
+    """
+    for key, default in CHAT_SETTING_DEFAULTS.items():
+        backup = f"_chat_{key}"
+        if key in st.session_state:
+            _save_chat_setting(key)
+        else:
+            st.session_state.setdefault(backup, default)
+            st.session_state[key] = st.session_state[backup]
 
 
 @st.cache_resource(show_spinner=False)
@@ -34,7 +64,7 @@ def get_tools(root: str, nb1_run_id: str, nb2_run_id: str, serving_run_id: str |
 
 
 @st.cache_data(show_spinner="Đang tìm mô hình Gemini phù hợp với key…", ttl=3600)
-def _gemini_models(key_fingerprint: str, _client, preferred: str) -> list[str]:
+def _gemini_models(key_fingerprint: str, _client, preferred: str, cache_version: int = 3) -> list[str]:
     # key_fingerprint is only a cache key (never the key itself).
     return pick_gemini_models(_client, preferred or None)
 
@@ -75,10 +105,11 @@ def _clean_key(raw: str) -> str:
     return "".join(key.split()).strip("\"'`")
 
 
-def _gemini_error(exc: Exception) -> str:
+def _gemini_error(exc: Exception, model_name: str = "") -> str:
     code = getattr(exc, "code", None)
     detail = (getattr(exc, "message", None) or str(exc) or "").strip().replace("\n", " ")[:220]
-    print(f"[Gemini] {type(exc).__name__} {code}: {detail}", flush=True)  # full reason in the terminal
+    tag = f"[{model_name}] " if model_name else ""
+    print(f"[Gemini] {tag}{type(exc).__name__} {code}: {detail}", flush=True)  # full reason in the terminal
     if code in (401, 403) or (code == 400 and "api key" in detail.lower()):
         return "key không hợp lệ hoặc chưa bật Gemini API"
     if code in (400, 404):
@@ -192,18 +223,22 @@ def _render_prediction(action: dict, msg_idx: int, res_idx: int, runs: ProjectRu
 
 
 def render_chat(runs: ProjectRuns, lookup: pd.DataFrame) -> None:
+    _sync_chat_settings()
     tools = get_tools(str(runs.root), runs.nb1["run_id"], runs.nb2["run_id"],
                       runs.serving["run_id"] if runs.serving else None, runs, lookup)
     messages = st.session_state.setdefault("chat_messages", [])
 
     with st.sidebar:
         side_label("Chế độ hỏi đáp")
-        st.toggle("Dùng AI khi có API key", value=False, key="use_ai")
+        st.toggle("Dùng AI khi có API key", key="use_ai", on_change=_save_chat_setting, args=("use_ai",))
         with st.expander("Kết nối AI (tùy chọn)", expanded=False):
             st.text_input("API key Gemini hoặc Claude (sk-ant…)", type="password", key="ai_key",
+                          on_change=_save_chat_setting, args=("ai_key",),
                           help="Chỉ giữ trong phiên làm việc này. Có thể đặt biến môi trường GEMINI_API_KEY "
                                "hoặc ANTHROPIC_API_KEY. Bật AI để dùng kết nối này.")
-            st.text_input("Mô hình Gemini (để trống = tự chọn)", key="gemini_model", placeholder="Tên mô hình khả dụng với tài khoản")
+            st.text_input("Mô hình Gemini (để trống = tự chọn)", key="gemini_model",
+                          on_change=_save_chat_setting, args=("gemini_model",),
+                          placeholder="Để trống hoặc vd: gemini-3.5-flash-lite")
             st.caption("Khi bật AI, câu hỏi và kết quả truy vấn rút gọn được gửi đến nhà cung cấp đã chọn.")
         if st.button("Xoá cuộc trò chuyện"):
             for k in ("chat_messages", "claude_history", "gemini_history", "chat_predictions"):
@@ -272,7 +307,7 @@ def _answer(provider, tools: DataTools, question: str) -> tuple[Answer, str]:
             try:
                 answer = answer_gemini(client, candidate, tools, turn_history, question)
             except Exception as exc:  # APIError / network
-                note = _gemini_error(exc)
+                note = _gemini_error(exc, candidate)
                 tried.append(candidate)
                 if getattr(exc, "code", None) in GEMINI_RETRY_NEXT_MODEL:
                     continue  # overloaded or out of quota on this model: try the next one

@@ -1,0 +1,814 @@
+[
+  {
+    "window": "INPUT",
+    "phase": "verify_user_idx",
+    "config_id": null,
+    "seconds": 16.620553665999978,
+    "status": "success"
+  },
+  {
+    "window": "INPUT",
+    "phase": "verify_item_idx",
+    "config_id": null,
+    "seconds": 5.743416541999977,
+    "status": "success"
+  },
+  {
+    "window": "INPUT",
+    "phase": "count_transactions",
+    "config_id": null,
+    "seconds": 15.651753275000033,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "count_evaluation_users",
+    "config_id": null,
+    "seconds": 4.7949230719999605,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "count_prediction_users",
+    "config_id": null,
+    "seconds": 0.8935411820000354,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "training_scope",
+    "config_id": null,
+    "seconds": 2.4251448740000114,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "materialize_interactions",
+    "config_id": null,
+    "seconds": 163.980134497,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "count_all_history_before_cutoff",
+    "config_id": null,
+    "seconds": 2.797413942999924,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "full_history_warm_users",
+    "config_id": null,
+    "seconds": 55.46649143000002,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "popularity",
+    "config_id": null,
+    "seconds": 0.847974507999993,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "recent_repeat",
+    "config_id": null,
+    "seconds": 1.9938738939999894,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "candidate_strength_raw_p0",
+    "config_id": "raw_p0",
+    "seconds": 2.1072041019999688,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_fit",
+    "config_id": "raw_p0",
+    "seconds": 363.8763116370001,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_recommend",
+    "config_id": "raw_p0",
+    "seconds": 27.57937499799982,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "candidate_strength_log_p0",
+    "config_id": "log_p0",
+    "seconds": 2.099224189000097,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_fit",
+    "config_id": "log_p0",
+    "seconds": 375.3632100000002,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_recommend",
+    "config_id": "log_p0",
+    "seconds": 42.97948866900015,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "candidate_strength_time30_p0",
+    "config_id": "time30_p0",
+    "seconds": 2.7097882939999636,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_fit",
+    "config_id": "time30_p0",
+    "seconds": 375.95724339000026,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_recommend",
+    "config_id": "time30_p0",
+    "seconds": 23.933798066000236,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "candidate_strength_time90_p0",
+    "config_id": "time90_p0",
+    "seconds": 1.9358874620002098,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_fit",
+    "config_id": "time90_p0",
+    "seconds": 370.20551343800025,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_recommend",
+    "config_id": "time90_p0",
+    "seconds": 22.84572245499976,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "candidate_strength_time180_p0",
+    "config_id": "time180_p0",
+    "seconds": 2.040751261999958,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_fit",
+    "config_id": "time180_p0",
+    "seconds": 378.1538732889999,
+    "status": "success"
+  },
+  {
+    "window": "CV_2",
+    "phase": "als_recommend",
+    "config_id": "time180_p0",
+    "seconds": 24.556967500000155,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "count_evaluation_users",
+    "config_id": null,
+    "seconds": 3.6775993330002166,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "count_prediction_users",
+    "config_id": null,
+    "seconds": 0.48097079199988,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "training_scope",
+    "config_id": null,
+    "seconds": 2.4791291450001154,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "materialize_interactions",
+    "config_id": null,
+    "seconds": 143.87031444800004,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "count_all_history_before_cutoff",
+    "config_id": null,
+    "seconds": 2.736767296999915,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "full_history_warm_users",
+    "config_id": null,
+    "seconds": 7.277486696999858,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "popularity",
+    "config_id": null,
+    "seconds": 0.6332523220003168,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "recent_repeat",
+    "config_id": null,
+    "seconds": 1.3507461029998922,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "candidate_strength_raw_p0",
+    "config_id": "raw_p0",
+    "seconds": 2.2328383989997747,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_fit",
+    "config_id": "raw_p0",
+    "seconds": 370.0380733459997,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_recommend",
+    "config_id": "raw_p0",
+    "seconds": 25.805004155000006,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "candidate_strength_log_p0",
+    "config_id": "log_p0",
+    "seconds": 2.0522453759999735,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_fit",
+    "config_id": "log_p0",
+    "seconds": 379.4375739250004,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_recommend",
+    "config_id": "log_p0",
+    "seconds": 24.730087467999965,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "candidate_strength_time30_p0",
+    "config_id": "time30_p0",
+    "seconds": 2.6383151999998518,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_fit",
+    "config_id": "time30_p0",
+    "seconds": 366.54839128299955,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_recommend",
+    "config_id": "time30_p0",
+    "seconds": 24.396492414999557,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "candidate_strength_time90_p0",
+    "config_id": "time90_p0",
+    "seconds": 1.8493123430007472,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_fit",
+    "config_id": "time90_p0",
+    "seconds": 386.353700355,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_recommend",
+    "config_id": "time90_p0",
+    "seconds": 24.690547954000067,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "candidate_strength_time180_p0",
+    "config_id": "time180_p0",
+    "seconds": 1.9521976400001222,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_fit",
+    "config_id": "time180_p0",
+    "seconds": 370.9577404539996,
+    "status": "success"
+  },
+  {
+    "window": "CV_1",
+    "phase": "als_recommend",
+    "config_id": "time180_p0",
+    "seconds": 31.336449575000188,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "count_evaluation_users",
+    "config_id": null,
+    "seconds": 4.9375195400007215,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "count_prediction_users",
+    "config_id": null,
+    "seconds": 0.423555163999481,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "training_scope",
+    "config_id": null,
+    "seconds": 2.371782701000484,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "materialize_interactions",
+    "config_id": null,
+    "seconds": 122.51257729999998,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "count_all_history_before_cutoff",
+    "config_id": null,
+    "seconds": 3.0224856880004154,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "full_history_warm_users",
+    "config_id": null,
+    "seconds": 7.1206845719998455,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "popularity",
+    "config_id": null,
+    "seconds": 0.6028716849996272,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "recent_repeat",
+    "config_id": null,
+    "seconds": 1.595047254999372,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "candidate_strength_raw_p0",
+    "config_id": "raw_p0",
+    "seconds": 1.8429341080000086,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_fit",
+    "config_id": "raw_p0",
+    "seconds": 364.91545088099974,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_recommend",
+    "config_id": "raw_p0",
+    "seconds": 24.562256146000436,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "candidate_strength_log_p0",
+    "config_id": "log_p0",
+    "seconds": 2.0564811920003194,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_fit",
+    "config_id": "log_p0",
+    "seconds": 389.56102238699987,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_recommend",
+    "config_id": "log_p0",
+    "seconds": 24.468947027000468,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "candidate_strength_time30_p0",
+    "config_id": "time30_p0",
+    "seconds": 2.1648746450000544,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_fit",
+    "config_id": "time30_p0",
+    "seconds": 395.08071847800056,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_recommend",
+    "config_id": "time30_p0",
+    "seconds": 22.983564469000157,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "candidate_strength_time90_p0",
+    "config_id": "time90_p0",
+    "seconds": 1.828889110000091,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_fit",
+    "config_id": "time90_p0",
+    "seconds": 373.4364778270001,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_recommend",
+    "config_id": "time90_p0",
+    "seconds": 21.989796195000054,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "candidate_strength_time180_p0",
+    "config_id": "time180_p0",
+    "seconds": 1.8955735319996165,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_fit",
+    "config_id": "time180_p0",
+    "seconds": 384.28499988899966,
+    "status": "success"
+  },
+  {
+    "window": "CV_0",
+    "phase": "als_recommend",
+    "config_id": "time180_p0",
+    "seconds": 22.828229292999822,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "count_evaluation_users",
+    "config_id": null,
+    "seconds": 4.779669407000256,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "count_prediction_users",
+    "config_id": null,
+    "seconds": 0.39986711100027605,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "training_scope",
+    "config_id": null,
+    "seconds": 2.5531248170000254,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "materialize_interactions",
+    "config_id": null,
+    "seconds": 115.72352414299985,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "count_all_history_before_cutoff",
+    "config_id": null,
+    "seconds": 2.836388925000392,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "full_history_warm_users",
+    "config_id": null,
+    "seconds": 7.239054202999796,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "popularity",
+    "config_id": null,
+    "seconds": 0.5714544789998399,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "recent_repeat",
+    "config_id": null,
+    "seconds": 1.3813921450000635,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "als_fit",
+    "config_id": "selected_refit_V",
+    "seconds": 391.28104531700046,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "als_recommend",
+    "config_id": "selected_refit_V",
+    "seconds": 24.455811570999686,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "save_best_als",
+    "config_id": "selected_refit_V",
+    "seconds": 6.834383542000069,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "verify_saved_model",
+    "config_id": "selected_refit_V",
+    "seconds": 2.2096281780004574,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "assemble_and_evaluate_popularity",
+    "config_id": null,
+    "seconds": 0.029252749999614025,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "write_popularity",
+    "config_id": null,
+    "seconds": 2.8364858029999596,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "assemble_and_evaluate_recent_repeat_popularity",
+    "config_id": null,
+    "seconds": 0.04220029600037378,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "write_recent_repeat_popularity",
+    "config_id": null,
+    "seconds": 0.38624795299983816,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "assemble_and_evaluate_als",
+    "config_id": null,
+    "seconds": 0.028666148999946017,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "write_als",
+    "config_id": null,
+    "seconds": 0.33765408499948535,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "assemble_and_evaluate_recent_repeat_als_popularity",
+    "config_id": null,
+    "seconds": 0.055127521000031265,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "write_recent_repeat_als_popularity",
+    "config_id": null,
+    "seconds": 0.2935050799997043,
+    "status": "success"
+  },
+  {
+    "window": "V",
+    "phase": "paired_bootstrap",
+    "config_id": null,
+    "seconds": 1.7543485139995028,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "count_evaluation_users",
+    "config_id": null,
+    "seconds": 4.490541529999973,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "count_prediction_users",
+    "config_id": null,
+    "seconds": 0.39147955600037676,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "training_scope",
+    "config_id": null,
+    "seconds": 2.2704936299996916,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "materialize_interactions",
+    "config_id": null,
+    "seconds": 109.52350364100039,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "count_all_history_before_cutoff",
+    "config_id": null,
+    "seconds": 2.2978988589993605,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "full_history_warm_users",
+    "config_id": null,
+    "seconds": 8.134050790999936,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "popularity",
+    "config_id": null,
+    "seconds": 0.5349333980002484,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "recent_repeat",
+    "config_id": null,
+    "seconds": 1.5040088159994411,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "als_fit",
+    "config_id": "locked_als",
+    "seconds": 398.54205133399955,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "als_recommend",
+    "config_id": "locked_als",
+    "seconds": 26.223234750999836,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "save_locked_als",
+    "config_id": "locked_als",
+    "seconds": 5.799202995000087,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "verify_saved_model",
+    "config_id": "locked_als",
+    "seconds": 2.0136214750000363,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "assemble_and_evaluate_popularity",
+    "config_id": null,
+    "seconds": 0.026901746001385618,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "write_popularity",
+    "config_id": null,
+    "seconds": 0.6119354059992475,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "assemble_and_evaluate_recent_repeat_popularity",
+    "config_id": null,
+    "seconds": 0.026891262999924948,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "write_recent_repeat_popularity",
+    "config_id": null,
+    "seconds": 0.28061736899871903,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "assemble_and_evaluate_als",
+    "config_id": null,
+    "seconds": 0.03417258499939635,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "write_als",
+    "config_id": null,
+    "seconds": 0.3689099690000148,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "assemble_and_evaluate_recent_repeat_als_popularity",
+    "config_id": null,
+    "seconds": 0.03736568800013629,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "write_recent_repeat_als_popularity",
+    "config_id": null,
+    "seconds": 0.2736919110011513,
+    "status": "success"
+  },
+  {
+    "window": "T",
+    "phase": "paired_bootstrap",
+    "config_id": null,
+    "seconds": 1.7217300970005454,
+    "status": "success"
+  },
+  {
+    "window": "OUTPUT",
+    "phase": "write_combined_recommendations",
+    "config_id": null,
+    "seconds": 1.3540676479988178,
+    "status": "success"
+  },
+  {
+    "window": "OUTPUT",
+    "phase": "write_demo_recommendations",
+    "config_id": null,
+    "seconds": 0.5638965499983897,
+    "status": "success"
+  }
+]

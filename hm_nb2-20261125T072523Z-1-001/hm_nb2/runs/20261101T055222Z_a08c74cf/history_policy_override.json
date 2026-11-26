@@ -1,0 +1,19 @@
+{
+  "authorized_change": "User requested ALS training on all history before each cutoff",
+  "input_nb1_run_id": "20261028T071122Z_7e12f2e3",
+  "input_als_history_weeks": 12,
+  "effective_als_history_weeks": null,
+  "training_history_mode": "all_before_cutoff",
+  "unchanged_fields": [
+    "seed",
+    "k",
+    "cohort_buckets",
+    "cohort_keep",
+    "mapping_version",
+    "validation_start",
+    "validation_end",
+    "test_start",
+    "test_end"
+  ],
+  "nb1_artifacts_modified": false
+}

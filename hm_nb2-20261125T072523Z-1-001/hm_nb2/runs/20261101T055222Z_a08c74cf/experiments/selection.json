@@ -1,0 +1,60 @@
+{
+  "selected_candidate": {
+    "id": "time30_p0",
+    "signal_id": "time30",
+    "signal_spec": {
+      "mode": "time_decay",
+      "half_life_days": 30.0,
+      "rating_col": "strength",
+      "reference_rule": "target_window_start_minus_1_day",
+      "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+      "log_transform": null,
+      "all_prior_rows_retained": true,
+      "spec_version": "hm_als_signal_v1"
+    },
+    "params": {
+      "rank": 32,
+      "regParam": 0.1,
+      "alpha": 10.0,
+      "maxIter": 5
+    }
+  },
+  "summary": {
+    "candidate_id": "time30_p0",
+    "signal_id": "time30",
+    "interaction_mode": "time_decay",
+    "half_life_days": 30.0,
+    "rank": 32,
+    "regParam": 0.1,
+    "alpha": 10.0,
+    "maxIter": 5,
+    "mean_map_at_12": 0.014568711231699304,
+    "std_map_at_12": 0.002154031985398431,
+    "min_fold_map_at_12": 0.012759456885253873,
+    "mean_recall_at_12": 0.03373023104909458,
+    "folds": 3,
+    "evaluations_total": 4531
+  },
+  "folds": [
+    {
+      "id": "CV_2",
+      "start": "2020-08-26",
+      "end": "2020-09-01"
+    },
+    {
+      "id": "CV_1",
+      "start": "2020-09-02",
+      "end": "2020-09-08"
+    },
+    {
+      "id": "CV_0",
+      "start": "2020-09-09",
+      "end": "2020-09-15"
+    }
+  ],
+  "selection_metric": "unweighted_mean_of_fold_macro_MAP_at_12",
+  "plan_sha256": "f633b4b4fbb65133002282dc29e92cdb29c597d48c930453f780f0939a2bfc49",
+  "selected_before_test": true,
+  "test_used_for_selection": false,
+  "primary_method": "als"
+}

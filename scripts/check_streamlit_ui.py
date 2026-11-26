@@ -125,13 +125,13 @@ def worker(data_root: Path, report_path: Path) -> int:
 
         app.radio(key='navigation_page').set_value('Gợi ý sản phẩm')
         run_app('recommendation_page')
-        check('default_recommender_is_ALS', app.selectbox(key='predict_method').value == 'als')
+        check('default_recommender_is_cascade_hybrid', app.selectbox(key='predict_method').value == 'recent_repeat_als_popularity')
         app.radio(key='customer_mode').set_value('Chọn khách mẫu')
         app.button(key='predict').click()
-        run_app('ALS_final_prediction')
+        run_app('cascade_hybrid_final_prediction')
         predicted = app.session_state['prediction'][1]
         recs = predicted['recommendations']
-        check('ALS_final_12_unique', len(recs) == recs.article_id.nunique() == 12)
+        check('cascade_hybrid_final_12_unique', len(recs) == recs.article_id.nunique() == 12)
         check('final_model_references_same_A5_run', predicted['context']['run_id'] == runs.serving['run_id']
               and runs.serving['nb2_run_id'] == runs.nb2['run_id'])
         app.selectbox(key='predict_window').set_value('T')

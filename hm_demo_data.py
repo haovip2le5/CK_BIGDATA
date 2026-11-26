@@ -202,10 +202,99 @@ def load_lightgbm_comparison(runs: ProjectRuns, nb2_metrics: pd.DataFrame) -> pd
     )
 
 
+def load_demo_all(runs: ProjectRuns, demo_base: pd.DataFrame, article_lookup: pd.DataFrame) -> pd.DataFrame:
+    """Combine saved A5 demo recommendations with shared V/T customers that have all 6 methods (including LightGBM)."""
+    root = runs.root / "hm_lgbm_standalone"
+    if not (root / "LATEST.json").is_file():
+        return demo_base
+    try:
+        run_path, manifest = _load_run(root)
+        if (manifest.get("schema_version") != "hm_lgbm_standalone_v1"
+                or manifest.get("uses_als") is not False
+                or manifest.get("nb1_run_id") != runs.nb1["run_id"]
+                or manifest.get("optional_nb2_compare_run_id") != runs.nb2["run_id"]):
+            return demo_base
+        v_lgbm = pd.read_parquet(safe_path(run_path, manifest["window_artifacts"]["V"]["recommendations"]))
+        t_lgbm = pd.read_parquet(safe_path(run_path, manifest["window_artifacts"]["T"]["recommendations"]))
+    except (OSError, KeyError, TypeError, ValueError):
+        return demo_base
+
+    shared_20 = sorted(set(v_lgbm["customer_id"].unique()) & set(t_lgbm["customer_id"].unique()))[:20]
+    demo_20 = sorted(demo_base["customer_id"].dropna().unique())
+    target_custs = sorted(set(shared_20) | set(demo_20))
+
+    nb2_ds = ds.dataset(runs.nb2_artifact("recommendations"), format="parquet", partitioning="hive")
+    nb2_extra = nb2_ds.to_table(filter=ds.field("customer_id").isin(shared_20)).to_pandas()
+    nb2_extra = nb2_extra.merge(article_lookup, on="article_id", how="left")
+    for col in ("target_window_start", "target_window_end"):
+        if col in nb2_extra.columns:
+            nb2_extra[col] = nb2_extra[col].astype(str)
+
+    base_cols = list(demo_base.columns)
+    combined_a5 = pd.concat([demo_base, nb2_extra[base_cols]], ignore_index=True).drop_duplicates(
+        subset=["window", "model", "customer_id", "rank"], keep="first"
+    )
+
+    p = runs.nb2["protocol"]
+    lgbm_frames = []
+    for win, df_l, start_k, end_k in (
+        ("V", v_lgbm, "validation_start", "validation_end"),
+        ("T", t_lgbm, "test_start", "test_end"),
+    ):
+        sub = df_l[
+            df_l["customer_id"].isin(target_custs) & df_l["method"].isin(LIGHTGBM_COMPARISON_METHODS)
+        ].copy()
+        if sub.empty:
+            continue
+        sub = sub.rename(columns={"method": "model"})
+        sub["target_window_start"] = str(p[start_k])
+        sub["target_window_end"] = str(p[end_k])
+        sub["is_fallback"] = False
+        sub = sub.merge(article_lookup, on="article_id", how="left")
+        lgbm_frames.append(sub[base_cols])
+
+    return pd.concat([combined_a5, *lgbm_frames], ignore_index=True)
+
+
+def load_metrics_with_lgbm_cohorts(runs: ProjectRuns, nb2_metrics_df: pd.DataFrame) -> pd.DataFrame:
+    """Append cohort-level V/T metrics for LightGBM standalone methods when available."""
+    root = runs.root / "hm_lgbm_standalone"
+    if not (root / "LATEST.json").is_file():
+        return nb2_metrics_df
+    try:
+        run_path, manifest = _load_run(root)
+        if (manifest.get("schema_version") != "hm_lgbm_standalone_v1"
+                or manifest.get("nb1_run_id") != runs.nb1["run_id"]
+                or manifest.get("optional_nb2_compare_run_id") != runs.nb2["run_id"]):
+            return nb2_metrics_df
+        summary_df = pd.read_csv(safe_path(run_path, manifest["artifacts"]["results_summary.csv"]["path"]))
+    except (OSError, KeyError, TypeError, ValueError):
+        return nb2_metrics_df
+
+    sub = summary_df[
+        summary_df["window"].isin(["V", "T"]) & summary_df["method"].isin(LIGHTGBM_COMPARISON_METHODS)
+    ].copy()
+    if sub.empty:
+        return nb2_metrics_df
+    sub["cohort"] = sub["cohort"].replace({"has_history": "warm_history"})
+    melted = sub.rename(columns={"method": "model"}).melt(
+        id_vars=["window", "model", "cohort", "n_users"],
+        value_vars=["map_at_12", "recall_at_12"],
+        var_name="metric",
+        value_name="value",
+    )
+    melted["run_id"] = manifest["run_id"]
+    cols = [c for c in nb2_metrics_df.columns if c in melted.columns]
+    return pd.concat([nb2_metrics_df, melted[cols]], ignore_index=True)
+
+
 def load_tables(runs: ProjectRuns) -> dict:
     """Load only small summaries and the exported demo subset."""
     nb1 = runs.nb1_run
     nb2 = runs.nb2_run
+    demo_base = pd.DataFrame(read_json(runs.nb2_artifact("demo_json")))
+    article_lookup = pd.read_parquet(runs.nb2_artifact("article_lookup"))
+    nb2_metrics_df = pd.read_csv(runs.nb2_artifact("metrics"))
     return {
         "overview": read_json(nb1 / "overview_metrics.json"),
         "quality": read_json(nb1 / "quality_report.json"),
@@ -218,14 +307,15 @@ def load_tables(runs: ProjectRuns) -> dict:
         "scale": pd.read_csv(nb1 / "scale_benchmarks.csv"),
         "channels": pd.DataFrame(read_json(nb1 / "queries" / "Q6_channel_purchases.json")),
         "groups": pd.DataFrame(read_json(nb1 / "queries" / "Q5_group_purchases.json")),
-        "metrics": pd.read_csv(runs.nb2_artifact("metrics")),
+        "metrics": load_metrics_with_lgbm_cohorts(runs, nb2_metrics_df),
         "scopes": pd.read_csv(runs.nb2_artifact("data_scopes")),
         "bootstrap": pd.read_csv(nb2 / "paired_bootstrap.csv"),
         "trials": pd.read_csv(runs.nb2_artifact("validation_trials")),
         "selection": read_json(runs.nb2_artifact("selection_lock")),
-        "demo": pd.DataFrame(read_json(runs.nb2_artifact("demo_json"))),
+        "demo": demo_base,
+        "demo_all": load_demo_all(runs, demo_base, article_lookup),
         "history": pd.read_parquet(runs.nb2_artifact("demo_history")),
-        "article_lookup": pd.read_parquet(runs.nb2_artifact("article_lookup")),
+        "article_lookup": article_lookup,
     }
 
 
@@ -349,7 +439,7 @@ def _popularity(path: str, cutoff_iso: str, weeks: int) -> tuple[str, ...]:
 
 
 def predict_customer(runs: ProjectRuns, article_lookup: pd.DataFrame, customer_id: str,
-                     window: str = "T", method: str = "als", exclude_seen: bool = False) -> dict:
+                     window: str = "T", method: str = "recent_repeat_als_popularity", exclude_seen: bool = False) -> dict:
     customer_id = customer_id.strip()
     if not customer_id or customer_index(runs, customer_id) is None:
         raise ValueError("Không tìm thấy mã khách trong danh mục NB1. Dán đầy đủ customer_id của bộ dữ liệu.")

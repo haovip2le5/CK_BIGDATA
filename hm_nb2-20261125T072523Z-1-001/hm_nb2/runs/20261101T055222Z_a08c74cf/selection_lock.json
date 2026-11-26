@@ -1,0 +1,97 @@
+{
+  "selected_on": "V",
+  "selection_metric": "map_at_12",
+  "selected_als_config_id": "selected_refit_V",
+  "selected_als_params": {
+    "rank": 32,
+    "regParam": 0.1,
+    "alpha": 10.0,
+    "maxIter": 5
+  },
+  "selected_method": "als",
+  "primary_method_policy": "fixed_als_by_user",
+  "selection_scope": "rolling_validation_only",
+  "selected_candidate_id": "time30_p0",
+  "selection_folds": [
+    {
+      "id": "CV_2",
+      "start": "2020-08-26",
+      "end": "2020-09-01"
+    },
+    {
+      "id": "CV_1",
+      "start": "2020-09-02",
+      "end": "2020-09-08"
+    },
+    {
+      "id": "CV_0",
+      "start": "2020-09-09",
+      "end": "2020-09-15"
+    }
+  ],
+  "experiment_plan_sha256": "f633b4b4fbb65133002282dc29e92cdb29c597d48c930453f780f0939a2bfc49",
+  "best_validation_method_observed": "recent_repeat_als_popularity",
+  "interaction_signal": {
+    "mode": "time_decay",
+    "half_life_days": 30.0,
+    "rating_col": "strength",
+    "reference_rule": "target_window_start_minus_1_day",
+    "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+    "log_transform": null,
+    "all_prior_rows_retained": true,
+    "spec_version": "hm_als_signal_v1"
+  },
+  "validation_maps": {
+    "popularity": 0.00681960420770275,
+    "recent_repeat_popularity": 0.024450884348814025,
+    "als": 0.013995230551441517,
+    "recent_repeat_als_popularity": 0.025674523202570854
+  },
+  "protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": null,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "config_hash": "24520be1307ee88f7567339b9d96937a670d68d3475ad7929d2f95df139137f9",
+  "nb1_run_id": "20261028T071122Z_7e12f2e3",
+  "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+  "locked_at": "2026-11-01T07:57:44.951451+00:00",
+  "hybrid_rule": "recent_repeat_then_als_then_popularity_unique_top12",
+  "tie_break": "earlier_config_or_method_in_declared_order"
+}

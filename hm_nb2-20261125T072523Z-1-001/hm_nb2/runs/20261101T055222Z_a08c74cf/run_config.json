@@ -1,0 +1,212 @@
+{
+  "run_id": "20261101T055222Z_a08c74cf",
+  "config_hash": "24520be1307ee88f7567339b9d96937a670d68d3475ad7929d2f95df139137f9",
+  "config": {
+    "nb1_root": null,
+    "nb1_manifest_relative": null,
+    "work_root": "/kaggle/working/hm_nb2",
+    "spark_cores": 4,
+    "driver_memory": "8g",
+    "shuffle_partitions": 32,
+    "prediction_scope": "evaluation_and_demo",
+    "max_prediction_users": 50000,
+    "max_evaluation_users": 20000,
+    "max_catalog_items": 200000,
+    "als_history_weeks": null,
+    "run_test": true,
+    "save_models": true,
+    "bootstrap_repeats": 300,
+    "interaction_signal": {
+      "mode": "raw_count"
+    },
+    "primary_method": "als",
+    "evaluation_context": "followup_after_prior_test_review",
+    "als_trials": [
+      {
+        "rank": 32,
+        "regParam": 0.1,
+        "alpha": 10.0,
+        "maxIter": 5
+      }
+    ],
+    "experiment_signals": [
+      {
+        "id": "raw",
+        "mode": "raw_count"
+      },
+      {
+        "id": "log",
+        "mode": "log_count"
+      },
+      {
+        "id": "time30",
+        "mode": "time_decay",
+        "half_life_days": 30.0
+      },
+      {
+        "id": "time90",
+        "mode": "time_decay",
+        "half_life_days": 90.0
+      },
+      {
+        "id": "time180",
+        "mode": "time_decay",
+        "half_life_days": 180.0
+      }
+    ],
+    "validation_offsets_weeks": [
+      2,
+      1,
+      0
+    ],
+    "max_planned_fits": 40,
+    "max_experiment_candidates": 10,
+    "schema_version": "hm_recommendations_v1",
+    "pipeline_version": "nb2_experiments_v1_rolling_als"
+  },
+  "nb1_run_id": "20261028T071122Z_7e12f2e3",
+  "protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": null,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "input_nb1_protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": 12,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "history_policy_override": {
+    "authorized_change": "User requested ALS training on all history before each cutoff",
+    "input_nb1_run_id": "20261028T071122Z_7e12f2e3",
+    "input_als_history_weeks": 12,
+    "effective_als_history_weeks": null,
+    "training_history_mode": "all_before_cutoff",
+    "unchanged_fields": [
+      "seed",
+      "k",
+      "cohort_buckets",
+      "cohort_keep",
+      "mapping_version",
+      "validation_start",
+      "validation_end",
+      "test_start",
+      "test_end"
+    ],
+    "nb1_artifacts_modified": false
+  },
+  "interaction_signal": {
+    "mode": "time_decay",
+    "half_life_days": 30.0,
+    "rating_col": "strength",
+    "reference_rule": "target_window_start_minus_1_day",
+    "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+    "log_transform": null,
+    "all_prior_rows_retained": true,
+    "spec_version": "hm_als_signal_v1"
+  },
+  "primary_method": "als",
+  "initial_interaction_signal": {
+    "mode": "raw_count",
+    "half_life_days": null,
+    "rating_col": "strength",
+    "reference_rule": "target_window_start_minus_1_day",
+    "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+    "log_transform": null,
+    "all_prior_rows_retained": true,
+    "spec_version": "hm_als_signal_v1"
+  },
+  "selected_experiment_candidate": {
+    "id": "time30_p0",
+    "signal_id": "time30",
+    "signal_spec": {
+      "mode": "time_decay",
+      "half_life_days": 30.0,
+      "rating_col": "strength",
+      "reference_rule": "target_window_start_minus_1_day",
+      "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+      "log_transform": null,
+      "all_prior_rows_retained": true,
+      "spec_version": "hm_als_signal_v1"
+    },
+    "params": {
+      "rank": 32,
+      "regParam": 0.1,
+      "alpha": 10.0,
+      "maxIter": 5
+    }
+  },
+  "configuration_hash_scope": "planned experiment; winner recorded by selection_lock",
+  "experiment_plan_sha256": "f633b4b4fbb65133002282dc29e92cdb29c597d48c930453f780f0939a2bfc49"
+}

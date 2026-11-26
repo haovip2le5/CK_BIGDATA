@@ -1,0 +1,130 @@
+{
+  "candidates": [
+    {
+      "id": "raw_p0",
+      "signal_id": "raw",
+      "signal_spec": {
+        "mode": "raw_count",
+        "half_life_days": null,
+        "rating_col": "strength",
+        "reference_rule": "target_window_start_minus_1_day",
+        "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+        "log_transform": null,
+        "all_prior_rows_retained": true,
+        "spec_version": "hm_als_signal_v1"
+      },
+      "params": {
+        "rank": 32,
+        "regParam": 0.1,
+        "alpha": 10.0,
+        "maxIter": 5
+      }
+    },
+    {
+      "id": "log_p0",
+      "signal_id": "log",
+      "signal_spec": {
+        "mode": "log_count",
+        "half_life_days": null,
+        "rating_col": "strength",
+        "reference_rule": "target_window_start_minus_1_day",
+        "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+        "log_transform": "log1p",
+        "all_prior_rows_retained": true,
+        "spec_version": "hm_als_signal_v1"
+      },
+      "params": {
+        "rank": 32,
+        "regParam": 0.1,
+        "alpha": 10.0,
+        "maxIter": 5
+      }
+    },
+    {
+      "id": "time30_p0",
+      "signal_id": "time30",
+      "signal_spec": {
+        "mode": "time_decay",
+        "half_life_days": 30.0,
+        "rating_col": "strength",
+        "reference_rule": "target_window_start_minus_1_day",
+        "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+        "log_transform": null,
+        "all_prior_rows_retained": true,
+        "spec_version": "hm_als_signal_v1"
+      },
+      "params": {
+        "rank": 32,
+        "regParam": 0.1,
+        "alpha": 10.0,
+        "maxIter": 5
+      }
+    },
+    {
+      "id": "time90_p0",
+      "signal_id": "time90",
+      "signal_spec": {
+        "mode": "time_decay",
+        "half_life_days": 90.0,
+        "rating_col": "strength",
+        "reference_rule": "target_window_start_minus_1_day",
+        "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+        "log_transform": null,
+        "all_prior_rows_retained": true,
+        "spec_version": "hm_als_signal_v1"
+      },
+      "params": {
+        "rank": 32,
+        "regParam": 0.1,
+        "alpha": 10.0,
+        "maxIter": 5
+      }
+    },
+    {
+      "id": "time180_p0",
+      "signal_id": "time180",
+      "signal_spec": {
+        "mode": "time_decay",
+        "half_life_days": 180.0,
+        "rating_col": "strength",
+        "reference_rule": "target_window_start_minus_1_day",
+        "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+        "log_transform": null,
+        "all_prior_rows_retained": true,
+        "spec_version": "hm_als_signal_v1"
+      },
+      "params": {
+        "rank": 32,
+        "regParam": 0.1,
+        "alpha": 10.0,
+        "maxIter": 5
+      }
+    }
+  ],
+  "folds": [
+    {
+      "id": "CV_2",
+      "start": "2020-08-26",
+      "end": "2020-09-01"
+    },
+    {
+      "id": "CV_1",
+      "start": "2020-09-02",
+      "end": "2020-09-08"
+    },
+    {
+      "id": "CV_0",
+      "start": "2020-09-09",
+      "end": "2020-09-15"
+    }
+  ],
+  "seed": 2026,
+  "selection_metric": "unweighted_mean_of_fold_macro_MAP_at_12",
+  "tie_break": "earlier_candidate_in_declared_order",
+  "planned_fits": 17,
+  "full_history": true,
+  "test_used_for_selection": false,
+  "primary_method": "als",
+  "nb1_run_id": "20261028T071122Z_7e12f2e3",
+  "config_hash": "24520be1307ee88f7567339b9d96937a670d68d3475ad7929d2f95df139137f9"
+}

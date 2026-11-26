@@ -1,0 +1,185 @@
+{
+  "prediction_schema": {
+    "type": "struct",
+    "fields": [
+      {
+        "name": "run_id",
+        "type": "string",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "window",
+        "type": "string",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "target_window_start",
+        "type": "date",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "target_window_end",
+        "type": "date",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "customer_id",
+        "type": "string",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "article_id",
+        "type": "string",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "rank",
+        "type": "integer",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "score",
+        "type": "double",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "is_fallback",
+        "type": "boolean",
+        "nullable": false,
+        "metadata": {}
+      }
+    ]
+  },
+  "key": [
+    "run_id",
+    "window",
+    "model",
+    "customer_id",
+    "rank"
+  ],
+  "id_types": "strings",
+  "score": "nullable; not calibrated probability",
+  "rank": "1..12 unique items per user",
+  "schema_version": "hm_recommendations_v1",
+  "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+  "training_history_mode": "all_before_cutoff",
+  "effective_protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": null,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "input_nb1_protocol": {
+    "seed": 2026,
+    "k": 12,
+    "cohort_buckets": 1000,
+    "cohort_keep": 20,
+    "cohort_hash_rule": "pmod(base16_to_int(first8(sha256(seed + | + customer_id))), buckets) < keep",
+    "cohort_catalog_users": 27375,
+    "validation_start": "2020-09-09",
+    "validation_end": "2020-09-15",
+    "test_start": "2020-09-16",
+    "test_end": "2020-09-22",
+    "test_metrics_computed": false,
+    "history_rule": "t_dat < target_window_start",
+    "als_history_weeks": 12,
+    "repeat_weeks": 4,
+    "popularity_weeks": 1,
+    "eligibility_policy": "items_observed_in_history_before_each_target_window;keep_all_target_labels",
+    "evaluation_rule": "cohort users with >=1 distinct purchased item in target window",
+    "mapping_version": "sorted_catalog_48f7af33db2fcae2",
+    "schema_version": "hm_transactions_v1",
+    "window_user_statistics": [
+      {
+        "window": "validation",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1441,
+        "users_with_any_prior_history": 1332,
+        "users_without_any_prior_history": 109,
+        "users_with_als_window_history": 1039,
+        "users_without_als_window_history": 402
+      },
+      {
+        "window": "test",
+        "cohort_catalog_users": 27375,
+        "target_active_users": 1402,
+        "users_with_any_prior_history": 1301,
+        "users_without_any_prior_history": 101,
+        "users_with_als_window_history": 1033,
+        "users_without_als_window_history": 369
+      }
+    ]
+  },
+  "als_input": {
+    "rating_col": "strength",
+    "raw_count_col": "purchase_count",
+    "interaction_signal": {
+      "mode": "time_decay",
+      "half_life_days": 30.0,
+      "rating_col": "strength",
+      "reference_rule": "target_window_start_minus_1_day",
+      "event_weight_formula": "pow(0.5, age_days / half_life_days)",
+      "log_transform": null,
+      "all_prior_rows_retained": true,
+      "spec_version": "hm_als_signal_v1"
+    }
+  },
+  "primary_method": "als",
+  "test_previously_reviewed": true,
+  "selection_scope": "rolling_validation_only"
+}
