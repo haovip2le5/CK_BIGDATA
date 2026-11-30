@@ -115,19 +115,7 @@ Chạy trên máy: `py -m pip install pyspark` (cần Java 17+), mở notebook v
 Trên Kaggle: Add Input output NB1, CPU, Save & Run All. Thời gian chỉ so sánh trong cùng một lần chạy;
 lần chạy kèm theo dùng Spark 4.2.0 trên Windows, khác môi trường Kaggle của NB1 (Spark 4.0.4).
 
-## 7. Kiểm tra dự án và tạo báo cáo
 
-Các script báo cáo và kiểm tra cần thêm thư viện ngoài nhóm chạy app:
-
-```powershell
-python -m pip install -r requirements-report.txt
-python scripts/check_project.py --ui
-```
-
-Lệnh kiểm tra cú pháp Python/notebook, đọc metadata Parquet, đối chiếu bảng Word với output,
-thử gợi ý V/T/F, lọc sản phẩm đã mua, ảnh sản phẩm, trợ lý offline và bốn trang Streamlit.
-Đây là kiểm tra trên output đã lưu; không huấn luyện lại Spark hoặc gọi API AI.
-Chỉ chạy kiểm tra giao diện bằng `python scripts/check_project.py --ui-only`.
 
 Tạo bài báo A5 bằng `python scripts/build_hm_article.py`. Script báo cáo đầy đủ
 `scripts/update_report_a5_word.py` dùng mẫu `scripts/report_source.docx` và số liệu của bộ run hiện tại.
